@@ -58,7 +58,9 @@ Your best times are stored locally (localStorage) and become the new record to b
   shown on the atlas is the weather you'll get.
 - **Damage** — potholes and road debris litter the highway; hitting them (or
   crashing, or hammering the shoulder) racks up damage that bleeds away your
-  top speed, down to a 35 mph limp at 100%. Mechanic exits — signed in blue
+  top speed, down to a 35 mph limp at 100%. Past ~25% the alignment is bent:
+  the car pulls to one side and sits visibly crooked, worse the faster you go
+  and the more beat up it gets — until a mechanic straightens it out. Mechanic exits — signed in blue
   with a wrench, left or right like gas exits — fix you up while the clock
   runs. City pit stops repair fully.
 - **Minimap** — the strip under the windshield shows the whole leg: miles

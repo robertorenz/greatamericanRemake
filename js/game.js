@@ -1043,6 +1043,7 @@ function beginLeg(n) {
     position: 0, speed: 0, playerX: 0, gear: 'LO',
     fuel: 100, lowFuelWarned: false,
     damage: 0, wreckWarned: false, repairing: false,
+    pullDir: Math.random() < 0.5 ? -1 : 1,   // which way bent alignment drags
     crashT: 0, crashCooldown: 0, busted: null, refueling: false,
     startClock: race.clock,
     banner: null, bannerT: 0,
@@ -1271,7 +1272,12 @@ function updateDrive(dt) {
        so straights need constant small corrections (worse in rain/snow) */
     leg.wanderT = (leg.wanderT || 0) + dt;
     leg.playerX += (Math.sin(leg.wanderT * 0.8) * 0.6 + Math.sin(leg.wanderT * 2.7) * 0.4)
-      * 0.25 * sfPow * (2 - grip) * dt;
+      * 0.25 * sfPow * (2 - grip) * (1 + leg.damage / 120) * dt;
+
+    /* bent alignment: past ~25% damage the car steadily pulls to one side */
+    const bent = Math.max(0, (leg.damage - 25) / 75);
+    if (bent > 0)
+      leg.playerX += leg.pullDir * Math.pow(bent, 1.3) * 0.55 * (0.3 + 0.7 * sfA) * dt;
 
     if (k.ArrowUp || k.KeyW) {
       leg.speed += (leg.gear === 'LO' ? CAR.accelLo : CAR.accelHi) * dt;
@@ -1773,7 +1779,8 @@ function drawPlayer(g, W, H, t) {
   g.save();
   g.translate(W / 2, H - h * 0.52 + bounce);
   if (leg.crashT > 0) g.rotate(Math.sin(leg.crashT * 12) * 0.35);
-  else g.rotate(steer * sf * 0.05);
+  else g.rotate(steer * sf * 0.05 +
+    leg.pullDir * Math.max(0, (leg.damage - 25) / 75) * 0.035);   // crooked when bent
   /* engine smoke once the car is badly hurt */
   if (leg.damage >= 60) {
     const puffs = leg.damage >= 85 ? 4 : 2;
