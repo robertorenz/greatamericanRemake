@@ -371,6 +371,7 @@ button { font-family: inherit; cursor: pointer; }
   text-shadow: 0 0 14px rgba(242, 169, 59, 0.45);
 }
 .speed-digits.speeding { color: #ff7a5c; text-shadow: 0 0 14px rgba(230, 90, 60, 0.55); }
+.speed-digits.reverse { color: #6fb1e8; text-shadow: 0 0 14px rgba(110, 175, 230, 0.5); }
 
 .dash-gear { min-width: 90px; }
 .gear-chip {

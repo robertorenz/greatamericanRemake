@@ -25,7 +25,7 @@ Your best times are stored locally (localStorage) and become the new record to b
 | Key | Action |
 |---|---|
 | ↑ / W | Accelerate |
-| ↓ / S | Brake |
+| ↓ / S | Brake — keep holding past a stop to reverse (~22 mph) |
 | ← → / A D | Steer |
 | SPACE or X | Shift LO / HI gear |
 | ESC | Pause |
@@ -43,8 +43,9 @@ Your best times are stored locally (localStorage) and become the new record to b
   appear every ~100–135 miles: blue services signs count down to the ramp,
   then you pull onto the exit apron, stop at the pumps, and the tank fills
   while the race clock keeps running. Run dry and you limp at 30 mph.
-- **Traffic** — sedans, wagons and semis in three lanes. Rear-end one and you
-  spin out.
+- **Traffic** — sedans, wagons and semis in three lanes. They weave in their
+  lanes and change lanes every few seconds; rear-end one and you spin out.
+  Miss a gas exit? The speedometer turns blue in reverse — back up to the pumps.
 - **Cornering** — centrifugal force grows with the square of your speed: a tight
   curve taken flat out throws you onto the shoulder, so brake or drop to LO.
   Road crown and crosswind also drift the car on straights — keep your hands on

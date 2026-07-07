@@ -24,6 +24,7 @@ const MAX_HI     = 19900;              // reference top speed (fastest car), for
 const COAST      = -1700;
 const BRAKE      = -11000;
 const OFFROAD_MAX = 5200;
+const REVERSE_MAX = 2200;              // ~22 mph backing up
 
 const CLOCK_SCALE  = 60;               // 1 real second = 1 game minute
 const SPEED_LIMIT  = 55;               // posted
@@ -1026,9 +1027,11 @@ function beginLeg(n) {
   const carSprites = [SPR.sedan1, SPR.sedan2, SPR.sedan3, SPR.sedan4, SPR.wagon];
   for (let i = 0; i < carCount; i++) {
     const isSemi = Math.random() < 0.18;
+    const lane = pick([-0.62, 0, 0.62]);
     leg.cars.push({
       z: rand(0.015, 1) * leg.finishZ,
-      offset: pick([-0.62, 0, 0.62]),
+      offset: lane, target: lane, drawOff: lane,
+      laneT: rand(1, 8), phase: rand(0, 6.28),
       speed: isSemi ? rand(5200, 6800) : rand(5600, 11000),
       spr: isSemi ? SPR.semi : pick(carSprites),
     });
@@ -1072,8 +1075,8 @@ function updateDrive(dt) {
   const grip = gripOf(leg);
   const maxSpeed = leg.fuel <= 0 ? 2600
     : (leg.gear === 'LO' ? CAR.maxLo : CAR.maxHi) * (leg.weather === 'snow' ? 0.8 : 1);
-  const sf = clamp(leg.speed / CAR.maxHi, 0, 1);   // relative to this car's ceiling
-  const sfA = clamp(leg.speed / MAX_HI, 0, 1);     // absolute speed, for physics
+  const sf = clamp(Math.abs(leg.speed) / CAR.maxHi, 0, 1);   // relative to this car's ceiling
+  const sfA = clamp(Math.abs(leg.speed) / MAX_HI, 0, 1);     // absolute speed, for physics
 
   /* --- police bust sequence overrides control --- */
   if (leg.busted) {
@@ -1117,9 +1120,15 @@ function updateDrive(dt) {
     leg.playerX += (Math.sin(leg.wanderT * 0.8) * 0.6 + Math.sin(leg.wanderT * 2.7) * 0.4)
       * 0.25 * sfPow * (2 - grip) * dt;
 
-    if (k.ArrowUp || k.KeyW) leg.speed += (leg.gear === 'LO' ? CAR.accelLo : CAR.accelHi) * dt;
-    else if (k.ArrowDown || k.KeyS) leg.speed += BRAKE * grip * dt;
-    else leg.speed += COAST * dt;
+    if (k.ArrowUp || k.KeyW) {
+      leg.speed += (leg.gear === 'LO' ? CAR.accelLo : CAR.accelHi) * dt;
+    } else if (k.ArrowDown || k.KeyS) {
+      /* brake to a stop; keep holding to back up (missed the pumps?) */
+      leg.speed += (leg.speed > 0 ? BRAKE * grip : -2400) * dt;
+    } else {
+      leg.speed += (leg.speed > 0 ? COAST : -COAST) * dt;
+      if (Math.abs(leg.speed) < 220) leg.speed = 0;
+    }
 
     /* off the pavement — unless we're on a gas-exit apron (or driving the 4x4) */
     const apron = seg.apronP1 || 0;
@@ -1128,15 +1137,15 @@ function updateDrive(dt) {
     const offCap = CAR.offroad ? OFFROAD_MAX * 1.75 : OFFROAD_MAX;
     if (off && leg.speed > offCap)
       leg.speed += (BRAKE / (CAR.offroad ? 3.2 : 1.6)) * dt;
-    leg.speed = clamp(leg.speed, 0, maxSpeed);
+    leg.speed = clamp(leg.speed, -REVERSE_MAX, maxSpeed);
     leg.playerX = clamp(leg.playerX, -1.9, 1.9);
   }
 
   const prevPos = leg.position;
-  leg.position = Math.min(leg.position + leg.speed * dt, leg.trackLen - 1);
+  leg.position = clamp(leg.position + leg.speed * dt, 0, leg.trackLen - 1);
 
   /* --- fuel: burnPerMile() is % of tank per mile, scaled by the car's thirst --- */
-  const milesMoved = (leg.position - prevPos) / UNITS_PER_MILE;
+  const milesMoved = Math.abs(leg.position - prevPos) / UNITS_PER_MILE;
   leg.fuel = Math.max(0, leg.fuel - milesMoved * burnPerMile(sf) * CAR.burnMul);
   if (leg.fuel < 18 && !leg.lowFuelWarned) {
     leg.lowFuelWarned = true;
@@ -1155,15 +1164,22 @@ function updateDrive(dt) {
     }
     if (pSeg >= st.pumpsStart && pSeg <= st.pumpsEnd) {
       const atPumps = leg.playerX > 1.12;
-      if (atPumps && mphOf(leg.speed) < 4) {
+      const mphAbs = Math.abs(mphOf(leg.speed));
+      if (atPumps && mphAbs < 4) {
         leg.refueling = true;
         if (leg.fuel < 100) {
           leg.fuel = Math.min(100, leg.fuel + 26 * dt);
           leg.lowFuelWarned = leg.fuel < 18;
         }
-      } else if (mphOf(leg.speed) < 32 && leg.fuel < 97 && !leg.banner) {
+      } else if (mphAbs < 32 && leg.fuel < 97 && !leg.banner) {
         setBanner(atPumps ? 'STOP AT THE PUMPS' : 'PULL RIGHT INTO THE STATION', 0.4, 'ok');
       }
+    }
+    /* blew past the exit while low? tell them reverse exists */
+    if (!st.missed && leg.fuel < 45 && !leg.refueling &&
+        pSeg > st.pumpsEnd + 12 && pSeg < st.rampEnd + 60 && leg.speed > 0) {
+      st.missed = true;
+      setBanner('MISSED THE PUMPS — HOLD ↓ TO BACK UP', 4, 'warn');
     }
   }
 
@@ -1173,11 +1189,31 @@ function updateDrive(dt) {
     car.z += car.speed * dt;
     if (car.z >= leg.trackLen) car.z -= leg.trackLen;
 
+    /* lane changes: pick a new lane every few seconds — but never right
+       in front of the player's nose, and not into an occupied slot */
+    car.laneT -= dt;
+    if (car.laneT <= 0) {
+      car.laneT = rand(2.5, 9);
+      const isSemi = car.spr === SPR.semi;
+      if (Math.random() < (isSemi ? 0.35 : 0.65)) {
+        const tgt = pick([-0.62, 0, 0.62].filter(l => l !== car.target));
+        const aheadOfPlayer = car.z - (leg.position + PLAYER_Z);
+        const unfair = aheadOfPlayer > 0 && aheadOfPlayer < 25 * SEG_LEN;
+        const blocked = leg.cars.some(o => o !== car &&
+          Math.abs(o.target - tgt) < 0.2 && Math.abs(o.z - car.z) < 900);
+        if (!unfair && !blocked) car.target = tgt;
+      }
+    }
+    car.offset += clamp(car.target - car.offset, -0.55 * dt, 0.55 * dt);
+    /* constant lazy weave inside the lane */
+    car.drawOff = car.offset + Math.sin(car.z / 2200 + car.phase) * 0.05;
+
     if (leg.crashCooldown <= 0 && leg.crashT <= 0 && !leg.busted) {
       const dz = car.z - (leg.position + PLAYER_Z);
       // swept check: inside the box now, OR we passed clean through it this frame
       const hitZ = (dz > -150 && dz < 150) || (relPrev > 120 && dz < -120 && relPrev < 800);
-      if (hitZ && Math.abs(car.offset - leg.playerX) < 0.34 && leg.speed > car.speed - 300) {
+      if (hitZ && Math.abs(car.drawOff - leg.playerX) < 0.34 &&
+          (leg.speed > car.speed - 300 || leg.speed < -200)) {
         race.crashes++;
         leg.crashT = CAR.tough ? 0.8 : 1.4;
         leg.crashCooldown = 2.4;
@@ -1469,7 +1505,7 @@ function renderDrive(t, dt) {
     for (const car of seg.carIdx) {
       const pct = (car.z % SEG_LEN) / SEG_LEN;
       const cx = lerp(seg.p1.screen.x, seg.p2.screen.x, pct) +
-        lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct) * car.offset * ROAD_WIDTH * W / 2;
+        lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct) * car.drawOff * ROAD_WIDTH * W / 2;
       const cy = lerp(seg.p1.screen.y, seg.p2.screen.y, pct);
       const cs = lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct);
       drawWorldSprite(g, car.spr, cx, cy, cs, seg.clip, W, alpha);
@@ -1568,8 +1604,9 @@ function updateHud() {
   const leg = state.leg, race = state.race;
   if (!leg) return;
   const mph = Math.round(mphOf(leg.speed));
-  hud.speed.textContent = String(mph).padStart(3, '0');
+  hud.speed.textContent = String(Math.abs(mph)).padStart(3, '0');
   hud.speed.classList.toggle('speeding', mph > BUST_MPH);
+  hud.speed.classList.toggle('reverse', mph < 0);
   hud['gear-lo'].classList.toggle('on', leg.gear === 'LO');
   hud['gear-hi'].classList.toggle('on', leg.gear === 'HI');
   hud['fuel-fill'].style.width = leg.fuel.toFixed(1) + '%';
@@ -1605,7 +1642,7 @@ function togglePause() {
   showModal({
     title: 'Paused',
     sub: 'Engine idling at the shoulder',
-    body: '<p>Arrows / WASD drive · SPACE shifts LO/HI · M mutes · ESC pauses.</p>' +
+    body: '<p>Arrows / WASD drive · SPACE shifts LO/HI · hold &darr; past a stop to reverse · M mutes · ESC pauses.</p>' +
       '<p>Radar lamp means a speed trap is ahead — be under ' + BUST_MPH + ' when you pass the cruiser.</p>',
     buttons: [
       { label: 'Back to the road', cb: () => {} },
