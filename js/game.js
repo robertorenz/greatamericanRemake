@@ -986,7 +986,7 @@ function beginLeg(n) {
   let gasMile = rand(85, 120);
   while (gasMile < n.miles - 30) {
     const z = Math.round(gasMile * SEG_PER_MILE);
-    const st = { rampStart: z, pumpsStart: z + 30, pumpsEnd: z + 80, rampEnd: z + 105, warned: false };
+    const st = { rampStart: z, pumpsStart: z + 60, pumpsEnd: z + 110, rampEnd: z + 135, warned: false };
     if (st.rampEnd < finishSegs - 60) {
       leg.stations.push(st);
       // clear random scenery from the right side so signs and pumps stand alone
