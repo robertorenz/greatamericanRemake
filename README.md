@@ -1,0 +1,66 @@
+# The Great American Cross-Country Road Race — Remake
+
+A browser remake of the 1985 Activision Commodore 64 classic by Alex DeMeo.
+Pure HTML5 Canvas + vanilla JavaScript — no build step, no dependencies.
+
+**To play: open `index.html` in any modern browser.**
+
+## The game
+
+Race the clock across the United States. Pick one of four races, then plot your
+own route city-by-city on the road atlas. Every leg is a pseudo-3D highway run
+with traffic, terrain, weather and the law between you and the next checkpoint.
+
+| Race | Route | Default record |
+|---|---|---|
+| Dixie Dash | Chicago → New Orleans | 9h 30m |
+| The Golden Gate Run | San Francisco → Washington DC | 26h |
+| Rain City to the Keys | Seattle → Miami | 30h |
+| The Great American | Los Angeles → New York | 25h |
+
+Your best times are stored locally (localStorage) and become the new record to beat.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| ↑ / W | Accelerate |
+| ↓ / S | Brake |
+| ← → / A D | Steer |
+| SPACE or X | Shift LO / HI gear |
+| ESC | Pause |
+| M | Mute |
+
+## Mechanics (faithful to the spirit of the original)
+
+- **Speed traps** — the radar detector lamp flickers and beeps as you approach a
+  parked cruiser. Pass it above 68 mph and you're pulled over: 45 minutes lost.
+- **Fuel** — flat-out driving roughly halves your range. Gas stations appear
+  every ~100–135 miles; slow under 22 mph on the right shoulder to refuel.
+  Run dry and you limp at 30 mph.
+- **Traffic** — sedans, wagons and semis in three lanes. Rear-end one and you
+  spin out.
+- **Day/night cycle** — 1 real second = 1 game minute. Night shrinks visibility
+  to your headlights.
+- **Regional weather** — rain (less grip), snow in the mountains (much less
+  grip, lower top speed), and coastal fog (short sight lines). The forecast
+  shown on the atlas is the weather you'll get.
+- **Route strategy** — legs differ in length, terrain, curviness and weather
+  odds. The shortest path isn't always the fastest.
+- Each city stop costs a fixed 15-minute pit stop and tops off the tank.
+
+## Project layout
+
+```
+index.html      screens, HUD, modal root
+css/style.css   highway-sign / road-atlas theme
+js/data.js      cities, highways, races, regions, map outline
+js/game.js      pseudo-3D engine, procedural sprites, race logic, audio synth
+```
+
+All art is drawn procedurally on offscreen canvases; all audio is synthesized
+with WebAudio. There are no asset files.
+
+---
+
+*A fan tribute. Not affiliated with Activision.*

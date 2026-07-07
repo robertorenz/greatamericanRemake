@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Great American Cross-Country Road Race</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ================= TITLE ================= -->
+<section id="screen-title" class="screen">
+  <div class="title-wrap">
+    <div class="guide-sign">
+      <div class="guide-shield">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M30 2 C38 8 50 8 56 6 C58 26 52 46 30 58 C8 46 2 26 4 6 C10 8 22 8 30 2 Z"
+                fill="#2b5d8f" stroke="#f2f0e8" stroke-width="3"/>
+          <path d="M4.6 13 H55.4 C56 10.5 56 8 56 6 C50 8 38 8 30 2 C22 8 10 8 4 6 C4 8 4.2 10.5 4.6 13 Z"
+                fill="#c8442c"/>
+          <text x="30" y="42" text-anchor="middle" font-family="Arial, sans-serif"
+                font-weight="bold" font-size="22" fill="#f2f0e8">85</text>
+        </svg>
+      </div>
+      <p class="guide-kicker">THE GREAT AMERICAN</p>
+      <h1>CROSS-COUNTRY<br>ROAD RACE</h1>
+      <p class="guide-sub">COAST TO COAST &nbsp;·&nbsp; NEXT SERVICES 2,800 MI</p>
+    </div>
+
+    <p class="title-tag">Pick a race. Pick your route on the atlas. Outrun the clock —
+       and keep it under 68 when the radar lamp flickers.</p>
+
+    <div id="race-list" class="race-list"></div>
+
+    <div class="controls-strip">
+      <span><b>&uarr;</b> gas</span><span><b>&darr;</b> brake</span>
+      <span><b>&larr;&rarr;</b> steer</span><span><b>SPACE</b> LO/HI gear</span>
+      <span><b>ESC</b> pause</span><span><b>M</b> mute</span>
+    </div>
+    <p class="credit">A fan tribute to the 1985 Activision classic by Alex DeMeo.</p>
+  </div>
+</section>
+
+<!-- ================= MAP / ROAD ATLAS ================= -->
+<section id="screen-map" class="screen">
+  <div class="map-wrap">
+    <div class="map-canvas-frame">
+      <div class="atlas-header">
+        <span class="atlas-title">ROAD ATLAS — UNITED STATES</span>
+        <span class="atlas-note">click a circled city to drive that leg</span>
+      </div>
+      <canvas id="mapCanvas" width="960" height="600"></canvas>
+    </div>
+    <aside class="map-side">
+      <p class="side-kicker">CURRENT RACE</p>
+      <h2 id="map-race-name">—</h2>
+      <p id="map-route" class="side-route">—</p>
+
+      <dl class="side-stats">
+        <div><dt>Race time</dt><dd id="map-elapsed">—</dd></div>
+        <div><dt>Local time</dt><dd id="map-clock">—</dd></div>
+        <div><dt>Record</dt><dd id="map-record">—</dd></div>
+      </dl>
+
+      <p class="side-kicker">HIGHWAYS OUT OF TOWN</p>
+      <div id="map-legs" class="leg-list"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= DRIVING ================= -->
+<section id="screen-drive" class="screen">
+  <div class="drive-stage">
+    <div class="drive-topbar">
+      <span class="chip"><span id="hud-day">DAY 1</span> · <span id="hud-clock">8:00 AM</span></span>
+      <span class="chip chip-next" id="hud-next">—</span>
+      <span class="chip" id="hud-weather">—</span>
+      <span class="chip">RACE <b id="hud-elapsed">0h 00m</b></span>
+    </div>
+
+    <div class="canvas-frame">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+      <div id="hud-banner" class="hud-banner"></div>
+      <div class="leg-progress"><div id="hud-progress-fill"></div></div>
+    </div>
+
+    <div class="dashboard">
+      <div class="dash-cell dash-speed">
+        <span id="hud-speed" class="speed-digits">000</span>
+        <span class="dash-label">MPH</span>
+      </div>
+      <div class="dash-cell dash-gear">
+        <span id="hud-gear-lo" class="gear-chip">LO</span>
+        <span id="hud-gear-hi" class="gear-chip">HI</span>
+        <span class="dash-label">GEAR — SPACE</span>
+      </div>
+      <div class="dash-cell dash-fuel">
+        <div class="fuel-gauge">
+          <span class="fuel-e">E</span>
+          <div class="fuel-track"><div id="hud-fuel-fill"></div></div>
+          <span class="fuel-f">F</span>
+        </div>
+        <span class="dash-label">FUEL — STOP AT GAS, RIGHT SHOULDER</span>
+      </div>
+      <div class="dash-cell dash-radar">
+        <span id="hud-radar" class="radar-lamp"></span>
+        <span class="dash-label">RADAR</span>
+      </div>
+      <div class="dash-cell dash-limit" id="hud-limit">
+        <span class="limit-sign">SPEED<br>LIMIT<br><b>55</b></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="modal-root"></div>
+
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
