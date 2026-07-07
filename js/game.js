@@ -807,8 +807,16 @@ function updateDrive(dt) {
     const steer = (k.ArrowLeft || k.KeyA ? -1 : 0) + (k.ArrowRight || k.KeyD ? 1 : 0);
     leg.playerX += steer * dt * 2.1 * (0.35 + 0.65 * sf) * grip;
 
+    /* centrifugal force: grows with speed squared and with lost grip —
+       a tight curve taken flat out WILL throw you onto the shoulder */
     const seg = findSegment(leg, leg.position + PLAYER_Z);
-    leg.playerX -= dt * sf * seg.curve * 0.055;
+    leg.playerX -= dt * sf * sf * seg.curve * 0.28 * (2 - grip);
+
+    /* road crown + crosswind wander: the car never tracks perfectly straight,
+       so straights need constant small corrections (worse in rain/snow) */
+    leg.wanderT = (leg.wanderT || 0) + dt;
+    leg.playerX += (Math.sin(leg.wanderT * 0.8) * 0.6 + Math.sin(leg.wanderT * 2.7) * 0.4)
+      * 0.12 * sf * sf * (2 - grip) * dt;
 
     if (k.ArrowUp || k.KeyW) leg.speed += (leg.gear === 'LO' ? ACCEL_LO : ACCEL_HI) * dt;
     else if (k.ArrowDown || k.KeyS) leg.speed += BRAKE * grip * dt;

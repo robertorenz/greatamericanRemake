@@ -40,6 +40,10 @@ Your best times are stored locally (localStorage) and become the new record to b
   Run dry and you limp at 30 mph.
 - **Traffic** — sedans, wagons and semis in three lanes. Rear-end one and you
   spin out.
+- **Cornering** — centrifugal force grows with the square of your speed: a tight
+  curve taken flat out throws you onto the shoulder, so brake or drop to LO.
+  Road crown and crosswind also drift the car on straights — keep your hands on
+  the wheel. Both get meaner in rain and snow.
 - **Day/night cycle** — 1 real second = 1 game minute. Night shrinks visibility
   to your headlights.
 - **Regional weather** — rain (less grip), snow in the mountains (much less
