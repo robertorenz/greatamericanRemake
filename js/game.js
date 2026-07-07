@@ -580,8 +580,64 @@ function drawBanner(cityName) {
   return { c, worldW: 6200 };
 }
 
+/* Paint progressive wear onto a copy of the player sprite.
+   level 1: scratches + dents · 2: cracked glass, dead taillight, duct tape
+   · 3: crumpled panels, hanging bumper, both lights out */
+function damageOverlay(base, level) {
+  const c = mkCanvas(base.c.width, base.c.height), g = c.getContext('2d');
+  g.drawImage(base.c, 0, 0);
+  let s = 987654 + level * 4241;                       // seeded so levels are stable
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const rr = (lo, hi) => lo + rnd() * (hi - lo);
+
+  for (let i = 0; i < level * 5; i++) {                // scratches
+    const x = rr(14, 108), y = rr(34, 72), a = rr(0, Math.PI), len = rr(6, 16);
+    g.strokeStyle = i % 2 ? 'rgba(25,25,30,0.55)' : 'rgba(228,228,220,0.30)';
+    g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
+  }
+  for (let i = 0; i < level * 2; i++) {                // dents
+    const x = rr(18, 108), y = rr(40, 70), r = rr(5, 10);
+    const dg = g.createRadialGradient(x, y, 1, x, y, r);
+    dg.addColorStop(0, 'rgba(15,15,20,0.5)'); dg.addColorStop(1, 'rgba(15,15,20,0)');
+    g.fillStyle = dg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  if (level >= 2) {
+    const cx = rr(40, 88), cy = rr(22, 34);            // cracked rear glass
+    g.strokeStyle = 'rgba(235,240,245,0.65)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 6; i++) {
+      const a = rr(0, Math.PI * 2), len = rr(7, 17);
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); g.stroke();
+    }
+    px(g, rnd() < 0.5 ? 9 : 96, 45, 18, 11, 'rgba(25,25,30,0.75)');  // taillight out
+    const tx = rr(24, 92), ty = rr(44, 64);            // duct tape X
+    g.save(); g.translate(tx, ty); g.rotate(0.6);
+    px(g, -12, -3, 24, 6, 'rgba(180,180,175,0.8)');
+    g.rotate(-1.2); px(g, -12, -3, 24, 6, 'rgba(180,180,175,0.8)');
+    g.restore();
+  }
+  if (level >= 3) {
+    g.fillStyle = 'rgba(12,12,16,0.45)';               // crumpled lower panels
+    g.beginPath(); g.moveTo(10, 78);
+    for (let x2 = 10; x2 <= 118; x2 += 12) g.lineTo(x2, 78 - rr(0, 9));
+    g.lineTo(118, 84); g.lineTo(10, 84); g.closePath(); g.fill();
+    g.save(); g.translate(64, 84); g.rotate(0.09);     // hanging bumper
+    px(g, -46, 0, 78, 7, '#7c8188'); g.restore();
+    px(g, 9, 45, 18, 11, 'rgba(25,25,30,0.75)');       // both lights dead
+    px(g, 96, 45, 18, 11, 'rgba(25,25,30,0.75)');
+    for (let i = 0; i < 3; i++)
+      px(g, rr(20, 100), rr(30, 40), rr(4, 9), rr(3, 6), 'rgba(10,10,14,0.6)');
+  }
+  return { c, worldW: base.worldW };
+}
+
+function setPlayerSprites(base) {
+  SPR.playerCar = base;
+  SPR.playerDmg = [base, damageOverlay(base, 1), damageOverlay(base, 2), damageOverlay(base, 3)];
+}
+
 function buildSprites() {
-  SPR.playerCar = drawVehicle('coupe', '#c8442c');
+  setPlayerSprites(drawVehicle('coupe', '#c8442c'));
   SPR.sedan1 = drawCarBack('#3c6ea5', '#24466b', '#26303c', false);
   SPR.sedan2 = drawCarBack('#b0872f', '#7d5e1e', '#26303c', false);
   SPR.sedan3 = drawCarBack('#4d7a45', '#33522d', '#26303c', false);
@@ -804,7 +860,7 @@ function resolveCar() {
 function launchRace() {
   localStorage.setItem('gacrr.garage', JSON.stringify(state.garage));
   state.car = resolveCar();
-  SPR.playerCar = drawVehicle(state.car.def.shape, state.car.hex);
+  setPlayerSprites(drawVehicle(state.car.def.shape, state.car.hex));
   document.getElementById('hud-car').textContent = state.car.def.name.toUpperCase();
   startRace(state.pendingRace);
 }
@@ -1706,7 +1762,8 @@ function drawWorldSprite(g, spr, destX, destY, scale, clipY, W, alpha) {
 
 function drawPlayer(g, W, H, t) {
   const leg = state.leg;
-  const spr = SPR.playerCar;
+  const lvl = leg.damage >= 75 ? 3 : leg.damage >= 45 ? 2 : leg.damage >= 18 ? 1 : 0;
+  const spr = (SPR.playerDmg && SPR.playerDmg[lvl]) || SPR.playerCar;
   const sf = leg.speed / state.car.maxHi;
   const w = W * 0.26 * (spr.worldW / 700), h = w * (spr.c.height / spr.c.width);
   const bounce = Math.sin(t / 55) * sf * 2.5 +
@@ -1717,6 +1774,18 @@ function drawPlayer(g, W, H, t) {
   g.translate(W / 2, H - h * 0.52 + bounce);
   if (leg.crashT > 0) g.rotate(Math.sin(leg.crashT * 12) * 0.35);
   else g.rotate(steer * sf * 0.05);
+  /* engine smoke once the car is badly hurt */
+  if (leg.damage >= 60) {
+    const puffs = leg.damage >= 85 ? 4 : 2;
+    for (let i = 0; i < puffs; i++) {
+      const ph = ((t / 420) + i * 0.31) % 1;
+      const sx = -w * 0.30 + Math.sin(t / 260 + i * 2.1) * w * 0.05;
+      const sy = -h * 0.45 - ph * h * 1.1;
+      const r = w * 0.045 + ph * w * 0.10;
+      g.fillStyle = `rgba(72,74,78,${(0.36 * (1 - ph)).toFixed(3)})`;
+      g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill();
+    }
+  }
   g.drawImage(spr.c, -w / 2, -h / 2, w, h);
   // brake glow
   if (state.keys.ArrowDown || state.keys.KeyS) {
