@@ -473,16 +473,19 @@ function drawServiceSign(main, sub) {
   return { c, worldW: 1750 };
 }
 
-/* Green EXIT panel with right arrow, at the mouth of the ramp */
-function drawExitSign() {
+/* Green EXIT panel with directional arrow, at the mouth of the ramp */
+function drawExitSign(dir) {
   const c = mkCanvas(150, 190), g = c.getContext('2d');
   px(g, 68, 92, 12, 98, '#8a8f96');
   px(g, 8, 8, 134, 84, '#12633f');
   g.strokeStyle = '#f2f0e8'; g.lineWidth = 4; g.strokeRect(11, 11, 128, 78);
   g.fillStyle = '#f2f0e8'; g.textAlign = 'center';
   g.font = 'bold 32px Impact, sans-serif'; g.fillText('EXIT', 75, 46);
+  g.save();
+  if (dir < 0) { g.translate(150, 0); g.scale(-1, 1); }
   g.beginPath(); g.moveTo(45, 68); g.lineTo(90, 68); g.lineTo(90, 58); g.lineTo(114, 73);
   g.lineTo(90, 88); g.lineTo(90, 78); g.lineTo(45, 78); g.closePath(); g.fill();
+  g.restore();
   return { c, worldW: 900 };
 }
 
@@ -544,10 +547,13 @@ function buildSprites() {
   SPR.shack = drawShack();
   SPR.limitSign = drawLimitSign(); SPR.gasSign = drawGasSign();
   SPR.station = drawStation(); SPR.skyline = drawSkyline();
-  SPR.exitSign = drawExitSign();
+  SPR.exitSignR = drawExitSign(1);
+  SPR.exitSignL = drawExitSign(-1);
   SPR.svc8 = drawServiceSign('GAS · FOOD', 'EXIT 8 MILES');
-  SPR.svc4 = drawServiceSign('GAS', 'EXIT 4 MILES');
-  SPR.svcNext = drawServiceSign('GAS', 'NEXT RIGHT');
+  SPR.svc4R = drawServiceSign('GAS', '4 MILES — RIGHT');
+  SPR.svc4L = drawServiceSign('GAS', '4 MILES — LEFT');
+  SPR.svcNextR = drawServiceSign('GAS', 'NEXT RIGHT');
+  SPR.svcNextL = drawServiceSign('GAS', 'NEXT LEFT');
   SPR.billboards = BILLBOARD_TEXTS.map(t => drawBillboard(t));
 }
 
@@ -986,24 +992,26 @@ function beginLeg(n) {
   let gasMile = rand(85, 120);
   while (gasMile < n.miles - 30) {
     const z = Math.round(gasMile * SEG_PER_MILE);
-    const st = { rampStart: z, pumpsStart: z + 60, pumpsEnd: z + 110, rampEnd: z + 135, warned: false };
+    const side = Math.random() < 0.5 ? -1 : 1;   // station side: -1 left, +1 right
+    const st = { rampStart: z, pumpsStart: z + 120, pumpsEnd: z + 170, rampEnd: z + 195, side, warned: false };
     if (st.rampEnd < finishSegs - 60) {
       leg.stations.push(st);
-      // clear random scenery from the right side so signs and pumps stand alone
+      // clear random scenery so signs and pumps stand alone
       for (let i = Math.max(0, z - 250); i <= st.rampEnd + 15 && i < segs.length; i++)
-        segs[i].sprites = segs[i].sprites.filter(s => s.offset < 0);
+        segs[i].sprites.length = 0;
       for (let i = st.rampStart; i <= st.rampEnd && i < segs.length; i++) {
         segs[i].apronP1 = apronFrac(i, st);
         segs[i].apronP2 = apronFrac(i + 1, st);
+        segs[i].apronSide = side;
       }
       const putS = (at, spr, off) => { if (segs[at]) segs[at].sprites.push({ spr, offset: off ?? 1.7 }); };
       putS(z - 240, SPR.svc8);
-      putS(z - 120, SPR.svc4);
-      putS(z - 45, SPR.svcNext);
-      putS(z + 4, SPR.exitSign, 1.5);
-      putS(st.pumpsStart + 6, SPR.gasSign, 2.1);
-      putS(st.pumpsStart + 16, SPR.station, 2.8);
-      putS(st.pumpsEnd + 10, SPR.gasSign, 2.1);
+      putS(z - 120, side > 0 ? SPR.svc4R : SPR.svc4L);
+      putS(z - 45, side > 0 ? SPR.svcNextR : SPR.svcNextL);
+      putS(z + 4, side > 0 ? SPR.exitSignR : SPR.exitSignL, side * 1.5);
+      putS(st.pumpsStart + 6, SPR.gasSign, side * 2.1);
+      putS(st.pumpsStart + 16, SPR.station, side * 2.8);
+      putS(st.pumpsEnd + 10, SPR.gasSign, side * 2.1);
     }
     gasMile += rand(100, 135);
   }
@@ -1131,9 +1139,11 @@ function updateDrive(dt) {
     }
 
     /* off the pavement — unless we're on a gas-exit apron (or driving the 4x4) */
-    const apron = seg.apronP1 || 0;
-    const pavedRight = 1 + 1.1 * apron;
-    const off = leg.playerX > 0 ? leg.playerX > pavedRight : leg.playerX < -1;
+    const apron = (seg.apronP1 || 0) * 1.1;
+    const aSide = seg.apronSide || 1;
+    const limR = 1 + (aSide > 0 ? apron : 0);
+    const limL = 1 + (aSide < 0 ? apron : 0);
+    const off = leg.playerX > limR || leg.playerX < -limL;
     const offCap = CAR.offroad ? OFFROAD_MAX * 1.75 : OFFROAD_MAX;
     if (off && leg.speed > offCap)
       leg.speed += (BRAKE / (CAR.offroad ? 3.2 : 1.6)) * dt;
@@ -1163,7 +1173,7 @@ function updateDrive(dt) {
       setBanner("GAS EXIT AHEAD — DON'T MISS IT", 3.5, 'warn');
     }
     if (pSeg >= st.pumpsStart && pSeg <= st.pumpsEnd) {
-      const atPumps = leg.playerX > 1.12;
+      const atPumps = st.side > 0 ? leg.playerX > 1.12 : leg.playerX < -1.12;
       const mphAbs = Math.abs(mphOf(leg.speed));
       if (atPumps && mphAbs < 4) {
         leg.refueling = true;
@@ -1172,7 +1182,8 @@ function updateDrive(dt) {
           leg.lowFuelWarned = leg.fuel < 18;
         }
       } else if (mphAbs < 32 && leg.fuel < 97 && !leg.banner) {
-        setBanner(atPumps ? 'STOP AT THE PUMPS' : 'PULL RIGHT INTO THE STATION', 0.4, 'ok');
+        setBanner(atPumps ? 'STOP AT THE PUMPS'
+          : `PULL ${st.side > 0 ? 'RIGHT' : 'LEFT'} INTO THE STATION`, 0.4, 'ok');
       }
     }
     /* blew past the exit while low? tell them reverse exists */
@@ -1447,16 +1458,17 @@ function renderDrive(t, dt) {
     poly(g, p1.x + p1.w + r1, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x + p2.w + r2, p2.y, rumbleA[stripe]);
     poly(g, p1.x - p1.w, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x - p2.w, p2.y, roadCols[stripe]);
 
-    /* gas-exit apron: extra pavement opening up on the right */
+    /* gas-exit apron: extra pavement opening up on the station side */
     const a1 = (seg.apronP1 || 0) * 1.1, a2 = (seg.apronP2 || 0) * 1.1;
     if (a1 > 0.01 || a2 > 0.01) {
-      poly(g, p1.x + p1.w, p1.y, p1.x + p1.w * (1 + a1) + p1.w / 8, p1.y,
-        p2.x + p2.w * (1 + a2) + p2.w / 8, p2.y, p2.x + p2.w, p2.y,
+      const sd = seg.apronSide || 1;
+      poly(g, p1.x + sd * p1.w, p1.y, p1.x + sd * (p1.w * (1 + a1) + p1.w / 8), p1.y,
+        p2.x + sd * (p2.w * (1 + a2) + p2.w / 8), p2.y, p2.x + sd * p2.w, p2.y,
         night ? '#3d3e44' : '#7a7a71');
       if (stripe === 0 && p1.w > 40) {
         const e1 = p1.w / 36, e2 = p2.w / 36;
-        poly(g, p1.x + p1.w - e1, p1.y, p1.x + p1.w + e1, p1.y,
-          p2.x + p2.w + e2, p2.y, p2.x + p2.w - e2, p2.y, laneCol);
+        poly(g, p1.x + sd * p1.w - e1, p1.y, p1.x + sd * p1.w + e1, p1.y,
+          p2.x + sd * p2.w + e2, p2.y, p2.x + sd * p2.w - e2, p2.y, laneCol);
       }
     }
 

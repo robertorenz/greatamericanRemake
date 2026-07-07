@@ -40,9 +40,10 @@ Your best times are stored locally (localStorage) and become the new record to b
   perks: a long-range radar detector, off-road toughness, or crash resistance.
   Eight paint colors. Your pick is remembered.
 - **Fuel** — flat-out driving roughly halves your range. Signed gas exits
-  appear every ~100–135 miles: blue services signs count down to the ramp,
-  then you pull onto the exit apron, stop at the pumps, and the tank fills
-  while the race clock keeps running. Run dry and you limp at 30 mph.
+  appear every ~100–135 miles, randomly on the left or the right: blue
+  services signs count down and name the side, a long exit apron opens,
+  and you stop at the pumps while the race clock keeps running. Missed it?
+  Hold ↓ past a stop to reverse. Run dry and you limp at 30 mph.
 - **Traffic** — sedans, wagons and semis in three lanes. They weave in their
   lanes and change lanes every few seconds; rear-end one and you spin out.
   Miss a gas exit? The speedometer turns blue in reverse — back up to the pumps.
