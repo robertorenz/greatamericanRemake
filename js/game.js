@@ -568,6 +568,245 @@ function drawSkyline() {
   }
   return { c, worldW: 15000 };
 }
+/* ---------- City skylines with landmarks (720x210, bottom-anchored) ---------- */
+const CITYSCAPES = {};
+function getCityScape(cityId) {
+  if (!CITYSCAPES[cityId]) CITYSCAPES[cityId] = drawCityScape(cityId);
+  return CITYSCAPES[cityId];
+}
+
+function drawCityScape(cityId) {
+  const c = mkCanvas(720, 210), g = c.getContext('2d');
+  const GH = 210;
+  const B = ['#333c46', '#3d4650', '#46505a'];
+  const bldg = (x, w, h, col) => {
+    g.fillStyle = col || pick(B);
+    g.fillRect(x, GH - h, w, h);
+    g.fillStyle = '#e8c86a';
+    for (let wy = GH - h + 8; wy < GH - 14; wy += 15)
+      for (let wx = x + 5; wx < x + w - 7; wx += 13)
+        if (Math.random() < 0.35) g.fillRect(wx, wy, 4, 6);
+  };
+  const strip = (x0, x1, lo, hi) => {
+    let x = x0;
+    while (x < x1) { const w = randInt(30, 64); bldg(x, Math.min(w, x1 - x), randInt(lo, hi)); x += w + randInt(4, 10); }
+  };
+  const mtn = (cx, w, h, col, cap) => {
+    g.fillStyle = col;
+    g.beginPath(); g.moveTo(cx - w / 2, GH); g.lineTo(cx, GH - h); g.lineTo(cx + w / 2, GH); g.fill();
+    if (cap) {
+      g.fillStyle = '#e8ecf0';
+      g.beginPath(); g.moveTo(cx - w * 0.13, GH - h + h * 0.26); g.lineTo(cx, GH - h);
+      g.lineTo(cx + w * 0.13, GH - h + h * 0.26); g.fill();
+    }
+  };
+  const palm = (x, h) => {
+    g.strokeStyle = '#3c5a40'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(x, GH); g.quadraticCurveTo(x + 3, GH - h * 0.6, x + 6, GH - h); g.stroke();
+    g.lineWidth = 3;
+    for (const a of [-2.6, -1.9, -1.1, -0.4, 0.2])
+      { g.beginPath(); g.moveTo(x + 6, GH - h); g.lineTo(x + 6 + Math.cos(a) * 16, GH - h + Math.sin(a) * 12 + 6); g.stroke(); }
+  };
+
+  switch (cityId) {
+    case 'ny':
+      strip(0, 720, 70, 150);
+      bldg(200, 44, 158, '#2e3640'); px(g, 216, GH - 184, 10, 26, '#2e3640');       // Empire + spire
+      bldg(470, 36, 176, '#2b323a'); bldg(514, 36, 176, '#2b323a');                 // twin towers
+      px(g, 64, GH - 22, 30, 22, '#3d4650');                                        // Liberty pedestal
+      px(g, 74, GH - 52, 12, 30, '#4d8a72');
+      g.strokeStyle = '#4d8a72'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(84, GH - 50); g.lineTo(94, GH - 68); g.stroke();
+      px(g, 92, GH - 74, 6, 6, '#e8c86a');                                          // torch
+      break;
+    case 'chicago':
+      strip(0, 720, 60, 130);
+      px(g, 300, 60, 54, 150, '#242b33'); px(g, 308, 40, 38, 20, '#242b33'); px(g, 316, 26, 22, 14, '#242b33');
+      px(g, 318, 4, 3, 22, '#242b33'); px(g, 334, 4, 3, 22, '#242b33');             // Sears + antennas
+      g.fillStyle = '#2b323a';
+      g.beginPath(); g.moveTo(520, GH); g.lineTo(534, 70); g.lineTo(562, 70); g.lineTo(576, GH); g.fill();
+      px(g, 540, 48, 3, 22, '#2b323a'); px(g, 554, 48, 3, 22, '#2b323a');           // Hancock
+      break;
+    case 'stlouis':
+      strip(120, 600, 40, 90);
+      g.strokeStyle = '#c4c8cc'; g.lineWidth = 9;
+      g.beginPath(); g.ellipse(360, GH, 150, 176, 0, Math.PI, 0); g.stroke();       // Gateway Arch
+      break;
+    case 'seattle':
+      mtn(600, 260, 130, '#4d5866', true);                                          // Rainier
+      strip(0, 480, 50, 110);
+      g.strokeStyle = '#3d4650'; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(340, GH); g.lineTo(360, 96); g.moveTo(384, GH); g.lineTo(364, 96); g.stroke();
+      g.fillStyle = '#3d4650';
+      g.beginPath(); g.ellipse(362, 90, 28, 10, 0, 0, 7); g.fill();                 // Space Needle saucer
+      px(g, 359, 62, 5, 22, '#3d4650');
+      break;
+    case 'sf':
+      strip(430, 720, 40, 80);
+      g.fillStyle = '#46505a';
+      g.beginPath(); g.moveTo(520, GH); g.lineTo(540, 62); g.lineTo(560, GH); g.fill(); // Transamerica
+      g.strokeStyle = '#b5492f'; g.lineWidth = 8;
+      px(g, 116, 92, 10, 118, '#b5492f'); px(g, 296, 92, 10, 118, '#b5492f');       // GG towers
+      px(g, 106, 118, 30, 7, '#b5492f'); px(g, 286, 118, 30, 7, '#b5492f');
+      g.lineWidth = 4;
+      g.beginPath(); g.moveTo(20, 170); g.quadraticCurveTo(120, 96, 206, 150);
+      g.quadraticCurveTo(300, 96, 400, 170); g.stroke();                            // cables
+      px(g, 0, 158, 720, 16, 'rgba(200,206,206,0.30)');                             // fog band
+      break;
+    case 'la':
+      g.fillStyle = '#e8c86a'; g.beginPath(); g.arc(620, 54, 24, 0, 7); g.fill();   // sun
+      g.fillStyle = '#3d4650';
+      g.beginPath(); g.ellipse(560, GH, 210, 74, 0, Math.PI, 0); g.fill();          // hills
+      g.fillStyle = '#e8ecf0'; g.font = 'bold 13px monospace'; g.textAlign = 'center';
+      g.fillText('HOLLYWOOD', 560, 152);
+      strip(0, 380, 30, 78);
+      palm(60, 46); palm(410, 52); palm(460, 40);
+      break;
+    case 'vegas':
+      strip(0, 720, 50, 118);
+      px(g, 178, 88, 30, 122, '#c8442c'); g.strokeStyle = '#f2f0e8'; g.lineWidth = 3; g.strokeRect(180, 90, 26, 118);
+      px(g, 480, 106, 26, 104, '#2c7a78'); g.strokeRect(482, 108, 22, 100);         // neon signs
+      g.fillStyle = '#e8c86a';
+      for (let i = 0; i < 7; i++) g.fillRect(184 + (i % 2) * 14, 98 + i * 15, 5, 5);
+      g.strokeStyle = '#e8c86a'; g.lineWidth = 3;                                    // star burst
+      for (let a = 0; a < 6; a++) {
+        g.beginPath(); g.moveTo(360, 74); g.lineTo(360 + Math.cos(a * 1.05) * 22, 74 + Math.sin(a * 1.05) * 22); g.stroke();
+      }
+      break;
+    case 'dc':
+      strip(0, 260, 30, 55); strip(460, 540, 30, 55);
+      g.fillStyle = '#e4e6e2';
+      g.beginPath(); g.moveTo(348, GH); g.lineTo(353, 76); g.lineTo(357, 62);
+      g.lineTo(361, 76); g.lineTo(366, GH); g.fill();                               // Monument
+      px(g, 560, 180, 96, 30, '#dfe2de');
+      g.beginPath(); g.arc(608, 180, 28, Math.PI, 0); g.fill();                     // Capitol dome
+      px(g, 604, 142, 8, 12, '#dfe2de');
+      break;
+    case 'miami':
+      bldg(160, 44, 120, '#c98f7a'); bldg(230, 50, 145, '#8fb3a8'); bldg(300, 40, 105, '#b8a08c');
+      bldg(360, 54, 132, '#8fa3b3'); bldg(440, 42, 96, '#c9a08a'); strip(500, 720, 40, 85);
+      for (const x of [40, 90, 560, 610, 665]) palm(x, randInt(38, 55));
+      break;
+    case 'neworleans':
+      g.strokeStyle = '#5c646c'; g.lineWidth = 4;                                   // bridge truss
+      for (let x = 20; x < 180; x += 26) {
+        g.beginPath(); g.moveTo(x, 148); g.lineTo(x + 13, 128); g.lineTo(x + 26, 148); g.stroke();
+        g.beginPath(); g.moveTo(x, 148); g.lineTo(x, GH); g.stroke();
+      }
+      px(g, 14, 144, 176, 6, '#5c646c');
+      strip(200, 440, 30, 70);
+      g.fillStyle = '#8a8f96';
+      g.beginPath(); g.ellipse(560, GH, 120, 74, 0, Math.PI, 0); g.fill();          // Superdome
+      g.strokeStyle = '#6e747c'; g.lineWidth = 3;
+      g.beginPath(); g.ellipse(560, GH, 120, 74, 0, Math.PI * 1.25, Math.PI * 1.75); g.stroke();
+      break;
+    case 'dallas':
+      strip(60, 640, 55, 135);
+      px(g, 340, 106, 7, 104, '#3d4650');                                           // Reunion Tower
+      g.fillStyle = '#3d4650'; g.beginPath(); g.arc(343, 92, 22, 0, 7); g.fill();
+      g.fillStyle = '#e8c86a';
+      for (let a = 0; a < 8; a++) g.fillRect(343 + Math.cos(a * 0.79) * 14 - 2, 92 + Math.sin(a * 0.79) * 14 - 2, 4, 4);
+      break;
+    case 'houston':
+      strip(0, 470, 60, 140);
+      g.strokeStyle = '#4c525a'; g.lineWidth = 3;                                   // derricks
+      for (const dx of [560, 650]) {
+        g.beginPath(); g.moveTo(dx - 20, GH); g.lineTo(dx, GH - 70); g.lineTo(dx + 20, GH); g.stroke();
+        g.beginPath(); g.moveTo(dx - 12, GH - 26); g.lineTo(dx + 12, GH - 26); g.stroke();
+      }
+      px(g, 610, GH - 96, 4, 96, '#4c525a');                                        // flare stack
+      g.fillStyle = '#e0862c'; g.beginPath(); g.arc(612, GH - 102, 7, 0, 7); g.fill();
+      break;
+    case 'denver':
+      mtn(140, 320, 130, '#46525e', true); mtn(380, 360, 152, '#3d4956', true); mtn(600, 300, 118, '#46525e', true);
+      strip(180, 540, 50, 105);
+      break;
+    case 'phoenix':
+      g.fillStyle = '#e0862c'; g.beginPath(); g.arc(540, 62, 30, 0, 7); g.fill();
+      mtn(120, 260, 80, '#5c4636'); mtn(640, 240, 70, '#5c4636');
+      strip(220, 480, 25, 55);
+      g.fillStyle = '#4c7a3c';
+      for (const sx of [70, 150, 610, 686]) {
+        px(g, sx, GH - 52, 8, 52, '#4c7a3c'); px(g, sx - 10, GH - 40, 8, 20, '#4c7a3c');
+        px(g, sx - 10, GH - 40, 18, 8, '#4c7a3c'); px(g, sx + 10, GH - 34, 8, 16, '#4c7a3c');
+        px(g, sx, GH - 34, 18, 8, '#4c7a3c');
+      }
+      break;
+    case 'albuquerque':
+      mtn(600, 300, 100, '#6e5440');
+      for (let x = 100; x < 460; x += randInt(40, 70)) px(g, x, GH - randInt(20, 36), randInt(30, 50), 40, '#6e5440');
+      g.fillStyle = '#c8442c'; g.beginPath(); g.arc(500, 78, 26, 0, 7); g.fill();   // balloon
+      g.fillStyle = '#e8c86a'; g.fillRect(492, 58, 6, 40);
+      g.strokeStyle = '#4c4436'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(486, 96); g.lineTo(494, 116); g.moveTo(514, 96); g.lineTo(506, 116); g.stroke();
+      px(g, 492, 116, 16, 10, '#6e5440');
+      break;
+    case 'slc':
+      mtn(160, 320, 140, '#4d5a68', true); mtn(560, 340, 150, '#46525e', true);
+      strip(260, 460, 35, 75);
+      g.fillStyle = '#e4e6e2';
+      for (const [sx, sh] of [[330, 40], [345, 52], [360, 68], [378, 52], [393, 40]])
+        { g.beginPath(); g.moveTo(sx, GH); g.lineTo(sx + 5, GH - sh); g.lineTo(sx + 10, GH); g.fill(); }
+      px(g, 363, GH - 74, 4, 6, '#e8c86a');                                         // gold angel
+      break;
+    case 'memphis':
+      strip(160, 560, 30, 70);
+      g.strokeStyle = '#8a8f96'; g.lineWidth = 6;                                   // "M" bridge
+      g.beginPath(); g.moveTo(20, GH); g.quadraticCurveTo(70, 92, 120, GH); g.stroke();
+      g.beginPath(); g.moveTo(120, GH); g.quadraticCurveTo(170, 92, 220, GH); g.stroke();
+      g.strokeStyle = '#e0862c'; g.lineWidth = 4;                                   // neon guitar
+      g.beginPath(); g.arc(600, 160, 22, 0, 7); g.stroke();
+      g.beginPath(); g.moveTo(600, 138); g.lineTo(600, 78); g.stroke();
+      px(g, 592, 74, 16, 8, '#e0862c');
+      break;
+    case 'okc':
+      strip(80, 380, 40, 95);
+      g.fillStyle = '#b0b4b0';
+      for (let i = 0; i < 5; i++) {
+        px(g, 500 + i * 22, 116, 18, 94, '#b0b4b0');
+        g.beginPath(); g.arc(509 + i * 22, 116, 9, Math.PI, 0); g.fill();           // grain elevators
+      }
+      break;
+    case 'kansascity':
+      strip(60, 300, 45, 95); strip(430, 660, 45, 95);
+      px(g, 340, 80, 42, 130, '#3d4650'); px(g, 350, 58, 22, 22, '#3d4650');        // deco tower
+      px(g, 356, 40, 10, 18, '#3d4650'); px(g, 354, 34, 14, 8, '#e8c86a');          // lit crown
+      break;
+    case 'minneapolis':
+      g.fillStyle = '#b0b4b0';
+      for (let i = 0; i < 4; i++) { px(g, 60 + i * 20, 140, 16, 70, '#b0b4b0'); g.beginPath(); g.arc(68 + i * 20, 140, 8, Math.PI, 0); g.fill(); }
+      strip(180, 640, 55, 120);
+      px(g, 330, 58, 58, 152, '#4a5866');                                           // IDS glass slab
+      g.strokeStyle = '#5f7080'; g.lineWidth = 1.5;
+      for (let y = 70; y < 200; y += 14) { g.beginPath(); g.moveTo(332, y); g.lineTo(386, y); g.stroke(); }
+      break;
+    case 'atlanta':
+      strip(80, 640, 55, 120);
+      px(g, 360, 54, 38, 156, '#46505a');
+      g.fillStyle = '#46505a'; g.beginPath(); g.arc(379, 54, 19, Math.PI, 0); g.fill(); // Peachtree cylinder
+      px(g, 362, 64, 34, 5, '#e8c86a');
+      break;
+    case 'boston':
+      strip(0, 280, 40, 85); strip(400, 720, 40, 85);
+      g.fillStyle = '#51606e';
+      g.beginPath(); g.moveTo(300, GH); g.lineTo(300, 74); g.lineTo(352, 60); g.lineTo(352, GH); g.fill(); // Hancock slant
+      px(g, 470, 130, 26, 80, '#8a7a68');                                           // church
+      g.fillStyle = '#e4e6e2';
+      g.beginPath(); g.moveTo(470, 130); g.lineTo(483, 96); g.lineTo(496, 130); g.fill();
+      break;
+    case 'portland':
+      mtn(520, 340, 156, '#4d5866', true);                                          // Mt Hood
+      strip(0, 360, 30, 72);
+      g.strokeStyle = '#5c646c'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(80, GH); g.quadraticCurveTo(150, 120, 220, GH); g.stroke();
+      px(g, 76, 176, 150, 5, '#5c646c');                                            // bridge
+      break;
+    default:
+      strip(0, 720, 60, 150);
+  }
+  return c;
+}
+
 function drawBanner(cityName) {
   const c = mkCanvas(640, 190), g = c.getContext('2d');
   px(g, 14, 0, 18, 190, '#8a8f96'); px(g, 608, 0, 18, 190, '#8a8f96');
@@ -1191,10 +1430,14 @@ function beginLeg(n) {
     });
   }
 
-  /* --- city arrival dressing --- */
+  /* --- city arrival dressing: this city's own skyline builds up --- */
   const fs = finishSegs;
-  segs[fs - 180].sprites.push({ spr: SPR.skyline, offset: -3.2 });
-  segs[fs - 150].sprites.push({ spr: SPR.skyline, offset: 3.4 });
+  leg.cityScape = getCityScape(n.to);
+  const scapeSpr = { c: leg.cityScape, worldW: 17000 };
+  segs[fs - 320].sprites.push({ spr: SPR.skyline, offset: -3.8 });
+  segs[fs - 270].sprites.push({ spr: SPR.skyline, offset: 4.0 });
+  segs[fs - 180].sprites.push({ spr: scapeSpr, offset: -3.4 });
+  segs[fs - 150].sprites.push({ spr: scapeSpr, offset: 3.6 });
   segs[fs - 2].sprites.push({ spr: drawBanner(CITIES[n.to].name), offset: 0 });
 
   leg.from = race.current;
@@ -1622,6 +1865,20 @@ function renderDrive(t, dt) {
     g.lineTo(hx, horizonY + 2 - hs[i % hs.length] * hillMax);
   }
   g.lineTo(W + 50, horizonY + 2); g.closePath(); g.fill();
+
+  /* --- destination city rising on the horizon (from ~38 miles out) --- */
+  const milesOut = (leg.finishZ - leg.position) / UNITS_PER_MILE;
+  const APPROACH_MI = 38;
+  if (milesOut < APPROACH_MI && leg.cityScape) {
+    const pApp = clamp(1 - milesOut / APPROACH_MI, 0, 1);
+    const img = leg.cityScape;
+    const cw = W * (0.10 + 1.05 * Math.pow(pApp, 1.7));      // speck → skyline
+    const ch = cw * (img.height / img.width);
+    const sway = Math.sin(state.bgOffset / 420) * W * 0.03;
+    g.globalAlpha = clamp(pApp * 3, 0.12, 1) * (fogWeather ? 0.45 : 1);
+    g.drawImage(img, W / 2 - cw / 2 + sway, horizonY + 2 - ch, cw, ch);
+    g.globalAlpha = 1;
+  }
 
   /* --- road segments --- */
   const basePercent = (leg.position % SEG_LEN) / SEG_LEN;

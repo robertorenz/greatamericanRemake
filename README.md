@@ -67,6 +67,11 @@ Your best times are stored locally (localStorage) and become the new record to b
   runs. City pit stops repair fully.
 - **Minimap** — the strip under the windshield shows the whole leg: miles
   done and to go, plus every gas (red) and mechanic (blue) exit ahead.
+- **City approaches** — every one of the 23 cities has its own hand-drawn
+  skyline with real landmarks (the Gateway Arch, Space Needle, twin towers,
+  Golden Gate, Vegas neon, the Washington Monument, Mt. Hood…). It appears
+  as a speck on the horizon ~38 miles out and slowly grows until you drive
+  in past it at the city-limit banner.
 - **Route strategy** — legs differ in length, terrain, curviness and weather
   odds. The shortest path isn't always the fastest.
 - Each city stop costs a fixed 15-minute pit stop and tops off the tank.
