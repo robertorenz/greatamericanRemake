@@ -155,7 +155,7 @@ const REGIONS = {
     horizon: '#8a5f38',
     sprites: ['cactus', 'cactus', 'mesa', 'billboard', 'deadtree'],
     weather: { clear: 0.9, rain: 0.04, fog: 0.06, snow: 0 },
-    curviness: 0.55, hilliness: 0.5,
+    curviness: 0.65, hilliness: 0.5,
   },
   mountain: {
     label: 'Mountains',
@@ -164,7 +164,7 @@ const REGIONS = {
     horizon: '#4d5e56',
     sprites: ['pine', 'pine', 'pine', 'boulder', 'billboard'],
     weather: { clear: 0.5, rain: 0.15, fog: 0.1, snow: 0.25 },
-    curviness: 1.0, hilliness: 1.0,
+    curviness: 1.15, hilliness: 1.0,
   },
   plains: {
     label: 'Great Plains',
@@ -173,7 +173,7 @@ const REGIONS = {
     horizon: '#6f8749',
     sprites: ['barn', 'silo', 'billboard', 'tree', 'tree'],
     weather: { clear: 0.75, rain: 0.2, fog: 0.05, snow: 0 },
-    curviness: 0.35, hilliness: 0.3,
+    curviness: 0.5, hilliness: 0.3,
   },
   south: {
     label: 'Deep South',
@@ -182,7 +182,7 @@ const REGIONS = {
     horizon: '#517543',
     sprites: ['tree', 'tree', 'palm', 'billboard', 'shack'],
     weather: { clear: 0.55, rain: 0.35, fog: 0.1, snow: 0 },
-    curviness: 0.5, hilliness: 0.35,
+    curviness: 0.65, hilliness: 0.35,
   },
   coast: {
     label: 'Pacific Coast',
@@ -191,7 +191,7 @@ const REGIONS = {
     horizon: '#4c6e5e',
     sprites: ['palm', 'pine', 'tree', 'billboard', 'palm'],
     weather: { clear: 0.6, rain: 0.2, fog: 0.2, snow: 0 },
-    curviness: 0.85, hilliness: 0.6,
+    curviness: 0.95, hilliness: 0.6,
   },
   east: {
     label: 'Eastern Seaboard',
@@ -200,7 +200,7 @@ const REGIONS = {
     horizon: '#54724a',
     sprites: ['tree', 'tree', 'billboard', 'barn', 'pine'],
     weather: { clear: 0.6, rain: 0.28, fog: 0.12, snow: 0 },
-    curviness: 0.6, hilliness: 0.5,
+    curviness: 0.75, hilliness: 0.5,
   },
 };
 

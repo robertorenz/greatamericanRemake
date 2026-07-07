@@ -1103,18 +1103,19 @@ function updateDrive(dt) {
   } else {
     /* --- normal control --- */
     const steer = (k.ArrowLeft || k.KeyA ? -1 : 0) + (k.ArrowRight || k.KeyD ? 1 : 0);
-    leg.playerX += steer * dt * 2.1 * CAR.steerMul * (0.35 + 0.65 * sf) * grip;
+    leg.playerX += steer * dt * 2.1 * CAR.steerMul * (0.32 + 0.58 * sf) * grip;
 
-    /* centrifugal force: grows with absolute speed squared and with lost grip —
-       a tight curve taken flat out WILL throw you off the road */
+    /* centrifugal force: sfA^1.5 so it bites at cruising speed, not just flat out.
+       The tightest bends are unholdable at top speed — brake or get thrown off. */
     const seg = findSegment(leg, leg.position + PLAYER_Z);
-    leg.playerX -= dt * sfA * sfA * seg.curve * 0.40 * (2 - grip);
+    const sfPow = sfA * Math.sqrt(sfA);
+    leg.playerX -= dt * sfPow * seg.curve * 0.62 * (2 - grip);
 
     /* road crown + crosswind wander: the car never tracks perfectly straight,
        so straights need constant small corrections (worse in rain/snow) */
     leg.wanderT = (leg.wanderT || 0) + dt;
     leg.playerX += (Math.sin(leg.wanderT * 0.8) * 0.6 + Math.sin(leg.wanderT * 2.7) * 0.4)
-      * 0.12 * sfA * sfA * (2 - grip) * dt;
+      * 0.25 * sfPow * (2 - grip) * dt;
 
     if (k.ArrowUp || k.KeyW) leg.speed += (leg.gear === 'LO' ? CAR.accelLo : CAR.accelHi) * dt;
     else if (k.ArrowDown || k.KeyS) leg.speed += BRAKE * grip * dt;
