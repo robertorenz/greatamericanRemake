@@ -345,6 +345,43 @@ button { font-family: inherit; cursor: pointer; }
   background: linear-gradient(90deg, var(--green-hi), var(--amber));
 }
 
+/* --- minimap --- */
+.minimap {
+  display: flex; align-items: center; gap: 12px;
+  background: #181d23;
+  border: 1px solid var(--line); border-top: none;
+  padding: 7px 14px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+  color: var(--dim);
+}
+.mm-label { white-space: nowrap; }
+.mm-track {
+  position: relative; flex: 1; height: 14px;
+  background: #10141a;
+  border: 1px solid var(--line); border-radius: 7px;
+}
+#hud-progress-fill {
+  position: absolute; left: 0; top: 0; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--green-hi), var(--amber));
+  border-radius: 7px 0 0 7px;
+  opacity: 0.45;
+}
+.mm-stop {
+  position: absolute; top: 3px; width: 8px; height: 8px; border-radius: 50%;
+  transform: translateX(-50%);
+  border: 1px solid rgba(0,0,0,0.4);
+}
+.mm-stop.gas { background: var(--red); }
+.mm-stop.mech { background: #5b8fc4; }
+.mm-car {
+  position: absolute; top: -6px; left: 0;
+  width: 0; height: 0;
+  border-left: 6px solid transparent; border-right: 6px solid transparent;
+  border-top: 11px solid var(--amber);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 4px rgba(242,169,59,0.6));
+}
+
 /* --- dashboard --- */
 .dashboard {
   display: flex; align-items: stretch;
@@ -402,6 +439,22 @@ button { font-family: inherit; cursor: pointer; }
 }
 #hud-fuel-fill.low { animation: fuelblink 0.8s steps(2) infinite; }
 @keyframes fuelblink { 50% { filter: brightness(2.2); } }
+
+.dash-dmg { min-width: 130px; }
+.dmg-gauge { display: flex; align-items: center; gap: 8px; width: 100%; }
+.dmg-track {
+  flex: 1; height: 14px;
+  background: #10141a;
+  border: 1px solid var(--line); border-radius: 3px;
+  overflow: hidden;
+}
+#hud-dmg-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #8a6a2c, #c86a2c 55%, #c8442c);
+  transition: width 0.25s linear;
+}
+#hud-dmg-fill.bad { animation: fuelblink 0.7s steps(2) infinite; }
+.dmg-num { font-family: var(--mono); font-size: 13px; color: var(--text); min-width: 34px; text-align: right; }
 
 .radar-lamp {
   width: 26px; height: 26px; border-radius: 50%;

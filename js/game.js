@@ -126,13 +126,13 @@ const AudioSys = {
     o.connect(g); g.connect(c.destination);
     o.start(); o.stop(c.currentTime + dur);
   },
-  crash() {
+  crash(vol) {
     if (!this.ctx || this.muted) return;
     const c = this.ctx, len = 0.4, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
     const src = c.createBufferSource(); src.buffer = buf;
-    const g = c.createGain(); g.gain.value = 0.22;
+    const g = c.createGain(); g.gain.value = vol || 0.22;
     src.connect(g); g.connect(c.destination); src.start();
   },
   siren(on, dt) {
@@ -447,24 +447,72 @@ function drawLimitSign() {
   g.font = 'bold 32px Arial'; g.fillText(String(SPEED_LIMIT), 45, 82);
   return { c, worldW: 520 };
 }
-function drawGasSign() {
+function drawPoleSign(text, color) {
   const c = mkCanvas(110, 190), g = c.getContext('2d');
   px(g, 50, 70, 12, 120, '#8a8f96');
-  g.fillStyle = '#c8442c';
+  g.fillStyle = color;
   g.beginPath(); g.arc(56, 42, 40, 0, 7); g.fill();
   g.fillStyle = '#fff'; g.textAlign = 'center';
-  g.font = 'bold 28px Impact, sans-serif'; g.fillText('GAS', 56, 52);
+  g.font = 'bold 28px Impact, sans-serif'; g.fillText(text, 56, 52);
   return { c, worldW: 700 };
 }
-/* Interstate-style blue services sign with a fuel-pump glyph */
-function drawServiceSign(main, sub) {
+
+/* Flat, squat road-surface hazards */
+function drawPothole() {
+  const c = mkCanvas(140, 26), g = c.getContext('2d');
+  g.fillStyle = '#7c7c74';
+  g.beginPath(); g.ellipse(70, 12, 66, 11, 0, 0, 7); g.fill();
+  g.fillStyle = '#1a1a1e';
+  g.beginPath(); g.ellipse(70, 13, 58, 8, 0, 0, 7); g.fill();
+  return { c, worldW: 430 };
+}
+function drawGarbage() {
+  const c = mkCanvas(110, 62), g = c.getContext('2d');
+  px(g, 4, 52, 102, 8, 'rgba(0,0,0,0.3)');
+  g.fillStyle = '#2c2c30';                              // tire
+  g.beginPath(); g.arc(30, 40, 20, 0, 7); g.fill();
+  g.fillStyle = '#141418';
+  g.beginPath(); g.arc(30, 40, 9, 0, 7); g.fill();
+  px(g, 54, 26, 34, 32, '#8a6a42');                     // crate
+  px(g, 54, 26, 34, 7, '#6e5434');
+  g.fillStyle = '#9aa0a4';                              // trash bag
+  g.beginPath(); g.arc(98, 46, 13, 0, 7); g.fill();
+  return { c, worldW: 400 };
+}
+
+function drawShop() {
+  const c = mkCanvas(300, 170), g = c.getContext('2d');
+  px(g, 20, 26, 260, 130, '#8f949c');                   // building
+  px(g, 20, 26, 260, 18, '#5c626c');                    // fascia
+  px(g, 44, 62, 120, 94, '#3c4048');                    // garage door
+  for (let y = 70; y < 150; y += 16) px(g, 44, y, 120, 4, '#4c525c');
+  px(g, 190, 76, 44, 80, '#4c5668');                    // office door/window
+  px(g, 244, 76, 24, 28, '#4c5668');
+  px(g, 252, 130, 18, 26, '#8a4a2c'); px(g, 268, 136, 12, 20, '#5c6a3c'); // oil drums
+  px(g, 6, 156, 288, 10, 'rgba(0,0,0,0.25)');
+  g.fillStyle = '#f2f0e8'; g.font = 'bold 22px Impact, sans-serif'; g.textAlign = 'center';
+  g.fillText('MECHANIC', 150, 42);
+  return { c, worldW: 3000 };
+}
+/* Interstate-style blue services sign with a fuel-pump or wrench glyph */
+function drawServiceSign(main, sub, glyph) {
   const c = mkCanvas(240, 200), g = c.getContext('2d');
   px(g, 46, 120, 12, 80, '#8a8f96'); px(g, 182, 120, 12, 80, '#8a8f96');
   px(g, 8, 8, 224, 116, '#2b5d8f');
   g.strokeStyle = '#f2f0e8'; g.lineWidth = 5; g.strokeRect(12, 12, 216, 108);
-  px(g, 28, 34, 30, 44, '#f2f0e8');                    // pump body
-  px(g, 33, 40, 20, 14, '#2b5d8f');                    // pump window
-  px(g, 58, 44, 4, 4, '#f2f0e8'); px(g, 60, 44, 4, 26, '#f2f0e8');  // hose
+  if (glyph === 'wrench') {
+    g.save(); g.translate(44, 58); g.rotate(-0.72);
+    px(g, -6, -22, 12, 46, '#f2f0e8');                 // handle
+    g.fillStyle = '#f2f0e8';
+    g.beginPath(); g.arc(0, -26, 13, 0, 7); g.fill();  // head
+    g.fillStyle = '#2b5d8f';
+    px(g, -5, -40, 10, 16, '#2b5d8f');                 // jaw notch
+    g.restore();
+  } else {
+    px(g, 28, 34, 30, 44, '#f2f0e8');                  // pump body
+    px(g, 33, 40, 20, 14, '#2b5d8f');                  // pump window
+    px(g, 58, 44, 4, 4, '#f2f0e8'); px(g, 60, 44, 4, 26, '#f2f0e8');  // hose
+  }
   g.fillStyle = '#f2f0e8'; g.textAlign = 'left';
   g.font = 'bold 30px Impact, "Arial Narrow", sans-serif';
   g.fillText(main, 74, 62, 150);
@@ -545,8 +593,11 @@ function buildSprites() {
   SPR.cactus = drawCactus(); SPR.deadtree = drawDeadTree(); SPR.mesa = drawMesa();
   SPR.boulder = drawBoulder(); SPR.barn = drawBarn(); SPR.silo = drawSilo();
   SPR.shack = drawShack();
-  SPR.limitSign = drawLimitSign(); SPR.gasSign = drawGasSign();
-  SPR.station = drawStation(); SPR.skyline = drawSkyline();
+  SPR.limitSign = drawLimitSign();
+  SPR.gasSign = drawPoleSign('GAS', '#c8442c');
+  SPR.mechSign = drawPoleSign('FIX', '#2b5d8f');
+  SPR.station = drawStation(); SPR.shop = drawShop(); SPR.skyline = drawSkyline();
+  SPR.pothole = drawPothole(); SPR.garbage = drawGarbage();
   SPR.exitSignR = drawExitSign(1);
   SPR.exitSignL = drawExitSign(-1);
   SPR.svc8 = drawServiceSign('GAS · FOOD', 'EXIT 8 MILES');
@@ -554,6 +605,11 @@ function buildSprites() {
   SPR.svc4L = drawServiceSign('GAS', '4 MILES — LEFT');
   SPR.svcNextR = drawServiceSign('GAS', 'NEXT RIGHT');
   SPR.svcNextL = drawServiceSign('GAS', 'NEXT LEFT');
+  SPR.msvc8 = drawServiceSign('MECHANIC', 'EXIT 8 MILES', 'wrench');
+  SPR.msvc4R = drawServiceSign('MECHANIC', '4 MILES — RIGHT', 'wrench');
+  SPR.msvc4L = drawServiceSign('MECHANIC', '4 MILES — LEFT', 'wrench');
+  SPR.msvcNextR = drawServiceSign('MECHANIC', 'NEXT RIGHT', 'wrench');
+  SPR.msvcNextL = drawServiceSign('MECHANIC', 'NEXT LEFT', 'wrench');
   SPR.billboards = BILLBOARD_TEXTS.map(t => drawBillboard(t));
 }
 
@@ -927,9 +983,10 @@ function beginLeg(n) {
     to: n.to, miles: n.miles, regionId: n.region, region, weather,
     segments: [],
     trackLen: 0, finishZ: finishSegs * SEG_LEN,
-    cars: [], cops: [], stations: [],
+    cars: [], cops: [], stops: [], hazards: [],
     position: 0, speed: 0, playerX: 0, gear: 'LO',
     fuel: 100, lowFuelWarned: false,
+    damage: 0, wreckWarned: false, repairing: false,
     crashT: 0, crashCooldown: 0, busted: null, refueling: false,
     startClock: race.clock,
     banner: null, bannerT: 0,
@@ -983,37 +1040,63 @@ function beginLeg(n) {
     sIdx += randInt(6, region === REGIONS.desert ? 26 : 16);
   }
 
-  /* --- gas exits (roughly every 100–135 miles): signed ramp, apron, pumps --- */
+  /* --- service exits (gas + mechanic): signed ramp, apron, stop to use --- */
   const apronFrac = (i, st) => {
     if (i < st.pumpsStart) return clamp((i - st.rampStart) / (st.pumpsStart - st.rampStart), 0, 1);
     if (i <= st.pumpsEnd) return 1;
     return clamp(1 - (i - st.pumpsEnd) / (st.rampEnd - st.pumpsEnd), 0, 1);
   };
+  const stopRanges = [];
+  const makeStop = (type, z) => {
+    const side = Math.random() < 0.5 ? -1 : 1;   // -1 left, +1 right
+    const st = { type, rampStart: z, pumpsStart: z + 120, pumpsEnd: z + 170, rampEnd: z + 195, side, warned: false, missed: false };
+    if (st.rampEnd >= finishSegs - 60 || z - 250 < 150) return;
+    leg.stops.push(st);
+    stopRanges.push([z - 250, st.rampEnd + 15]);
+    for (let i = Math.max(0, z - 250); i <= st.rampEnd + 15 && i < segs.length; i++)
+      segs[i].sprites.length = 0;                // clear scenery around the facility
+    for (let i = st.rampStart; i <= st.rampEnd && i < segs.length; i++) {
+      segs[i].apronP1 = apronFrac(i, st);
+      segs[i].apronP2 = apronFrac(i + 1, st);
+      segs[i].apronSide = side;
+    }
+    const putS = (at, spr, off) => { if (segs[at]) segs[at].sprites.push({ spr, offset: off ?? 1.7 }); };
+    const gas = type === 'gas';
+    putS(z - 240, gas ? SPR.svc8 : SPR.msvc8);
+    putS(z - 120, gas ? (side > 0 ? SPR.svc4R : SPR.svc4L) : (side > 0 ? SPR.msvc4R : SPR.msvc4L));
+    putS(z - 45, gas ? (side > 0 ? SPR.svcNextR : SPR.svcNextL) : (side > 0 ? SPR.msvcNextR : SPR.msvcNextL));
+    putS(z + 4, side > 0 ? SPR.exitSignR : SPR.exitSignL, side * 1.5);
+    putS(st.pumpsStart + 6, gas ? SPR.gasSign : SPR.mechSign, side * 2.1);
+    putS(st.pumpsStart + 16, gas ? SPR.station : SPR.shop, side * 2.8);
+    putS(st.pumpsEnd + 10, gas ? SPR.gasSign : SPR.mechSign, side * 2.1);
+  };
+  const overlapsStop = (z) =>
+    stopRanges.some(r => z - 250 < r[1] + 60 && z + 260 > r[0] - 60);
+
   let gasMile = rand(85, 120);
   while (gasMile < n.miles - 30) {
-    const z = Math.round(gasMile * SEG_PER_MILE);
-    const side = Math.random() < 0.5 ? -1 : 1;   // station side: -1 left, +1 right
-    const st = { rampStart: z, pumpsStart: z + 120, pumpsEnd: z + 170, rampEnd: z + 195, side, warned: false };
-    if (st.rampEnd < finishSegs - 60) {
-      leg.stations.push(st);
-      // clear random scenery so signs and pumps stand alone
-      for (let i = Math.max(0, z - 250); i <= st.rampEnd + 15 && i < segs.length; i++)
-        segs[i].sprites.length = 0;
-      for (let i = st.rampStart; i <= st.rampEnd && i < segs.length; i++) {
-        segs[i].apronP1 = apronFrac(i, st);
-        segs[i].apronP2 = apronFrac(i + 1, st);
-        segs[i].apronSide = side;
-      }
-      const putS = (at, spr, off) => { if (segs[at]) segs[at].sprites.push({ spr, offset: off ?? 1.7 }); };
-      putS(z - 240, SPR.svc8);
-      putS(z - 120, side > 0 ? SPR.svc4R : SPR.svc4L);
-      putS(z - 45, side > 0 ? SPR.svcNextR : SPR.svcNextL);
-      putS(z + 4, side > 0 ? SPR.exitSignR : SPR.exitSignL, side * 1.5);
-      putS(st.pumpsStart + 6, SPR.gasSign, side * 2.1);
-      putS(st.pumpsStart + 16, SPR.station, side * 2.8);
-      putS(st.pumpsEnd + 10, SPR.gasSign, side * 2.1);
-    }
+    makeStop('gas', Math.round(gasMile * SEG_PER_MILE));
     gasMile += rand(100, 135);
+  }
+  let mechMile = rand(55, 95);
+  while (mechMile < n.miles - 30) {
+    let z = Math.round(mechMile * SEG_PER_MILE);
+    let guard = 0;
+    while (overlapsStop(z) && guard++ < 10) z += 480;
+    makeStop('mech', z);
+    mechMile += rand(110, 150);
+  }
+
+  /* --- potholes & road debris (never inside service zones) --- */
+  const hazardCount = Math.round(n.miles / 4);
+  let hTries = 0;
+  while (leg.hazards.length < hazardCount && hTries++ < hazardCount * 30) {
+    const at = randInt(220, finishSegs - 60);
+    if (stopRanges.some(r => at > r[0] - 20 && at < r[1] + 20)) continue;
+    const type = Math.random() < 0.55 ? 'pothole' : 'garbage';
+    const offset = rand(-0.75, 0.75);
+    leg.hazards.push({ z: at * SEG_LEN, offset, type, hit: false });
+    segs[at].sprites.push({ spr: type === 'pothole' ? SPR.pothole : SPR.garbage, offset });
   }
 
   /* --- speed traps --- */
@@ -1051,7 +1134,9 @@ function beginLeg(n) {
   segs[fs - 150].sprites.push({ spr: SPR.skyline, offset: 3.4 });
   segs[fs - 2].sprites.push({ spr: drawBanner(CITIES[n.to].name), offset: 0 });
 
+  leg.from = race.current;
   state.leg = leg;
+  buildMinimap(leg);
   setBanner(`${CITIES[race.current].name}  →  ${CITIES[n.to].name} — ${n.miles} MILES`, 3.5);
   showScreen('drive');
 }
@@ -1081,8 +1166,12 @@ function updateDrive(dt) {
 
   const CAR = state.car;
   const grip = gripOf(leg);
-  const maxSpeed = leg.fuel <= 0 ? 2600
-    : (leg.gear === 'LO' ? CAR.maxLo : CAR.maxHi) * (leg.weather === 'snow' ? 0.8 : 1);
+  /* damage bleeds top speed away: -35% at 99%, hard 35 mph limp at 100% */
+  let maxSpeed = (leg.gear === 'LO' ? CAR.maxLo : CAR.maxHi)
+    * (leg.weather === 'snow' ? 0.8 : 1)
+    * (1 - 0.0035 * Math.min(leg.damage, 100));
+  if (leg.fuel <= 0) maxSpeed = Math.min(maxSpeed, 2600);
+  if (leg.damage >= 100) maxSpeed = Math.min(maxSpeed, 3500);
   const sf = clamp(Math.abs(leg.speed) / CAR.maxHi, 0, 1);   // relative to this car's ceiling
   const sfA = clamp(Math.abs(leg.speed) / MAX_HI, 0, 1);     // absolute speed, for physics
 
@@ -1147,6 +1236,8 @@ function updateDrive(dt) {
     const offCap = CAR.offroad ? OFFROAD_MAX * 1.75 : OFFROAD_MAX;
     if (off && leg.speed > offCap)
       leg.speed += (BRAKE / (CAR.offroad ? 3.2 : 1.6)) * dt;
+    if (off && Math.abs(leg.speed) > 4000)
+      leg.damage = Math.min(100, leg.damage + (CAR.offroad ? 0.4 : 0.9) * dt);
     leg.speed = clamp(leg.speed, -REVERSE_MAX, maxSpeed);
     leg.playerX = clamp(leg.playerX, -1.9, 1.9);
   }
@@ -1164,33 +1255,66 @@ function updateDrive(dt) {
   }
   if (leg.fuel <= 0 && leg.speed > 2700) setBanner('OUT OF GAS — LIMP TO A STATION', 3, 'warn');
 
-  /* --- gas exits: pull onto the apron, stop at the pumps --- */
+  /* --- potholes & debris --- */
+  if (leg.crashT <= 0 && !leg.busted) {
+    const noseNow = leg.position + PLAYER_Z, nosePrev = prevPos + PLAYER_Z;
+    for (const h of leg.hazards) {
+      if (h.hit || h.z < nosePrev - 400 || h.z > noseNow + 400) continue;
+      const crossed = nosePrev < h.z && noseNow >= h.z;
+      if (crossed && Math.abs(leg.playerX - h.offset) < 0.24 && Math.abs(leg.speed) > 1500) {
+        h.hit = true;
+        const dmg = (h.type === 'pothole' ? rand(3, 6) : rand(5, 9)) * (0.6 + 0.7 * sfA);
+        leg.damage = Math.min(100, leg.damage + dmg);
+        leg.speed *= h.type === 'pothole' ? 0.86 : 0.8;
+        leg.playerX += rand(-0.07, 0.07);
+        AudioSys.crash(0.1);
+        setBanner(h.type === 'pothole' ? 'POTHOLE!' : 'ROAD DEBRIS!', 1.3, 'bad');
+      }
+    }
+  }
+  if (leg.damage >= 100 && !leg.wreckWarned) {
+    leg.wreckWarned = true;
+    setBanner("ENGINE'S SHOT — LIMP TO A MECHANIC", 4.5, 'bad');
+  }
+
+  /* --- service exits: pull onto the apron, stop to refuel / get fixed --- */
   leg.refueling = false;
+  leg.repairing = false;
   const pSeg = Math.floor(leg.position / SEG_LEN);
-  for (const st of leg.stations) {
-    if (!st.warned && pSeg >= st.rampStart - 240 && pSeg < st.rampStart && leg.fuel < 55) {
+  for (const st of leg.stops) {
+    const gas = st.type === 'gas';
+    const needsIt = gas ? leg.fuel < 55 : leg.damage > 40;
+    if (!st.warned && pSeg >= st.rampStart - 240 && pSeg < st.rampStart && needsIt) {
       st.warned = true;
-      setBanner("GAS EXIT AHEAD — DON'T MISS IT", 3.5, 'warn');
+      setBanner(gas ? "GAS EXIT AHEAD — DON'T MISS IT" : 'MECHANIC AHEAD — GET FIXED UP', 3.5, 'warn');
     }
     if (pSeg >= st.pumpsStart && pSeg <= st.pumpsEnd) {
       const atPumps = st.side > 0 ? leg.playerX > 1.12 : leg.playerX < -1.12;
       const mphAbs = Math.abs(mphOf(leg.speed));
       if (atPumps && mphAbs < 4) {
-        leg.refueling = true;
-        if (leg.fuel < 100) {
-          leg.fuel = Math.min(100, leg.fuel + 26 * dt);
-          leg.lowFuelWarned = leg.fuel < 18;
+        if (gas) {
+          leg.refueling = true;
+          if (leg.fuel < 100) {
+            leg.fuel = Math.min(100, leg.fuel + 26 * dt);
+            leg.lowFuelWarned = leg.fuel < 18;
+          }
+        } else {
+          leg.repairing = true;
+          if (leg.damage > 0) {
+            leg.damage = Math.max(0, leg.damage - 12 * dt);
+            if (leg.damage < 100) leg.wreckWarned = false;
+          }
         }
-      } else if (mphAbs < 32 && leg.fuel < 97 && !leg.banner) {
-        setBanner(atPumps ? 'STOP AT THE PUMPS'
-          : `PULL ${st.side > 0 ? 'RIGHT' : 'LEFT'} INTO THE STATION`, 0.4, 'ok');
+      } else if (mphAbs < 32 && (gas ? leg.fuel < 97 : leg.damage > 3) && !leg.banner) {
+        setBanner(atPumps ? (gas ? 'STOP AT THE PUMPS' : 'STOP AT THE SHOP')
+          : `PULL ${st.side > 0 ? 'RIGHT' : 'LEFT'} INTO THE ${gas ? 'STATION' : 'SHOP'}`, 0.4, 'ok');
       }
     }
-    /* blew past the exit while low? tell them reverse exists */
-    if (!st.missed && leg.fuel < 45 && !leg.refueling &&
+    /* blew past the exit while needing it? tell them reverse exists */
+    if (!st.missed && (gas ? leg.fuel < 45 : leg.damage > 50) && !leg.refueling && !leg.repairing &&
         pSeg > st.pumpsEnd + 12 && pSeg < st.rampEnd + 60 && leg.speed > 0) {
       st.missed = true;
-      setBanner('MISSED THE PUMPS — HOLD ↓ TO BACK UP', 4, 'warn');
+      setBanner(`MISSED THE ${gas ? 'PUMPS' : 'MECHANIC'} — HOLD ↓ TO BACK UP`, 4, 'warn');
     }
   }
 
@@ -1229,6 +1353,7 @@ function updateDrive(dt) {
         leg.crashT = CAR.tough ? 0.8 : 1.4;
         leg.crashCooldown = 2.4;
         leg.speed = Math.min(leg.speed, car.speed * (CAR.tough ? 0.55 : 0.3));
+        leg.damage = Math.min(100, leg.damage + (CAR.tough ? rand(4, 7) : rand(8, 14)));
         AudioSys.crash();
         setBanner(CAR.tough ? 'BUMPED!' : 'CRASH!', 2.2, 'bad');
       }
@@ -1296,7 +1421,7 @@ function legComplete() {
              <div><span>Average</span><b>${avg} mph</b></div>
              <div><span>Race time</span><b>${fmtDuration(race.clock - race.startClock)}</b></div>
            </div>
-           <p>Tank topped off. Pit stop costs <b>${PITSTOP_MIN} minutes</b> — already on the clock.</p>`,
+           <p>Tank topped off, dents hammered out. Pit stop costs <b>${PITSTOP_MIN} minutes</b> — already on the clock.</p>`,
     buttons: [{ label: 'Open the road atlas', cb: enterMap }],
   });
 }
@@ -1608,8 +1733,23 @@ function drawPlayer(g, W, H, t) {
 const hud = {};
 function bindHud() {
   for (const id of ['speed', 'gear-lo', 'gear-hi', 'fuel-fill', 'radar', 'clock', 'day',
-    'next', 'weather', 'elapsed', 'progress-fill', 'banner', 'limit'])
+    'next', 'weather', 'elapsed', 'progress-fill', 'banner', 'limit', 'dmg-fill', 'dmg'])
     hud[id] = document.getElementById('hud-' + id);
+  hud.mmTrack = document.getElementById('mm-track');
+  hud.mmCar = document.getElementById('mm-car');
+  hud.mmFrom = document.getElementById('mm-from');
+  hud.mmTo = document.getElementById('mm-to');
+}
+
+function buildMinimap(leg) {
+  hud.mmTrack.querySelectorAll('.mm-stop').forEach(e => e.remove());
+  for (const st of leg.stops) {
+    const d = document.createElement('div');
+    d.className = 'mm-stop ' + (st.type === 'gas' ? 'gas' : 'mech');
+    d.style.left = (100 * st.pumpsStart * SEG_LEN / leg.finishZ).toFixed(2) + '%';
+    d.title = st.type === 'gas' ? 'Gas' : 'Mechanic';
+    hud.mmTrack.appendChild(d);
+  }
 }
 
 function updateHud() {
@@ -1631,10 +1771,22 @@ function updateHud() {
   const WLBL = { clear: 'CLEAR', rain: 'RAIN', snow: 'SNOW', fog: 'FOG' };
   hud.weather.textContent = `${leg.region.label.toUpperCase()} · ${WLBL[leg.weather]}`;
   hud.elapsed.textContent = fmtDuration(race.clock - race.startClock);
-  hud['progress-fill'].style.width = (100 * leg.position / leg.finishZ).toFixed(2) + '%';
+  const progress = clamp(leg.position / leg.finishZ, 0, 1);
+  hud['progress-fill'].style.width = (100 * progress).toFixed(2) + '%';
+  hud.mmCar.style.left = (100 * progress).toFixed(2) + '%';
+  const doneMi = Math.floor(leg.position / UNITS_PER_MILE);
+  hud.mmFrom.textContent = `${CITIES[leg.from].name.toUpperCase()} · ${doneMi} MI DONE`;
+  hud.mmTo.textContent = `${milesLeft} MI TO GO · ${CITIES[leg.to].name.toUpperCase()}`;
+
+  hud['dmg-fill'].style.width = leg.damage.toFixed(1) + '%';
+  hud['dmg-fill'].classList.toggle('bad', leg.damage >= 80);
+  hud.dmg.textContent = Math.round(leg.damage) + '%';
 
   if (leg.refueling) {
     hud.banner.textContent = leg.fuel >= 99.9 ? 'TANK FULL — ROLL OUT' : 'REFUELING…';
+    hud.banner.className = 'hud-banner show ok';
+  } else if (leg.repairing) {
+    hud.banner.textContent = leg.damage <= 0 ? 'GOOD AS NEW — ROLL OUT' : 'REPAIRING…';
     hud.banner.className = 'hud-banner show ok';
   } else if (leg.banner) {
     hud.banner.textContent = leg.banner;

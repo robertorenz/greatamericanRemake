@@ -56,6 +56,13 @@ Your best times are stored locally (localStorage) and become the new record to b
 - **Regional weather** — rain (less grip), snow in the mountains (much less
   grip, lower top speed), and coastal fog (short sight lines). The forecast
   shown on the atlas is the weather you'll get.
+- **Damage** — potholes and road debris litter the highway; hitting them (or
+  crashing, or hammering the shoulder) racks up damage that bleeds away your
+  top speed, down to a 35 mph limp at 100%. Mechanic exits — signed in blue
+  with a wrench, left or right like gas exits — fix you up while the clock
+  runs. City pit stops repair fully.
+- **Minimap** — the strip under the windshield shows the whole leg: miles
+  done and to go, plus every gas (red) and mechanic (blue) exit ahead.
 - **Route strategy** — legs differ in length, terrain, curviness and weather
   odds. The shortest path isn't always the fastest.
 - Each city stop costs a fixed 15-minute pit stop and tops off the tank.

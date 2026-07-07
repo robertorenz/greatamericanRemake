@@ -104,7 +104,15 @@
     <div class="canvas-frame">
       <canvas id="gameCanvas" width="960" height="540"></canvas>
       <div id="hud-banner" class="hud-banner"></div>
-      <div class="leg-progress"><div id="hud-progress-fill"></div></div>
+    </div>
+
+    <div class="minimap">
+      <span class="mm-label" id="mm-from">—</span>
+      <div class="mm-track" id="mm-track">
+        <div id="hud-progress-fill"></div>
+        <div class="mm-car" id="mm-car"></div>
+      </div>
+      <span class="mm-label" id="mm-to">—</span>
     </div>
 
     <div class="dashboard">
@@ -124,6 +132,13 @@
           <span class="fuel-f">F</span>
         </div>
         <span class="dash-label">FUEL — GAS EXITS LEFT OR RIGHT, WATCH THE SIGNS</span>
+      </div>
+      <div class="dash-cell dash-dmg">
+        <div class="dmg-gauge">
+          <div class="dmg-track"><div id="hud-dmg-fill"></div></div>
+          <span id="hud-dmg" class="dmg-num">0%</span>
+        </div>
+        <span class="dash-label">DAMAGE — MECHANIC EXITS FIX IT</span>
       </div>
       <div class="dash-cell dash-radar">
         <span id="hud-radar" class="radar-lamp"></span>
