@@ -73,6 +73,47 @@ const ROADS = [
   ['ny', 'boston',             215, 'east'],
 ];
 
+/* ---------------- Garage ----------------
+   ratings 1–5: accel, handling, econ. top = mph.
+   perk: 'radar' (detector range x1.6), 'offroad' (shoulder barely slows it),
+         'tough' (crashes are half as bad) */
+const CAR_COLORS = [
+  { id: 'red',      name: 'Rally Red',      hex: '#c8442c' },
+  { id: 'blue',     name: 'Midnight Blue',  hex: '#2b5d8f' },
+  { id: 'green',    name: 'Racing Green',   hex: '#1a7a52' },
+  { id: 'white',    name: 'Arctic White',   hex: '#e8e6de' },
+  { id: 'graphite', name: 'Graphite',       hex: '#4a4f57' },
+  { id: 'sand',     name: 'Desert Sand',    hex: '#c8a45c' },
+  { id: 'orange',   name: 'Sunburst Orange',hex: '#e0862c' },
+  { id: 'teal',     name: 'Gulf Teal',      hex: '#2c7a78' },
+];
+
+const CARS = [
+  { id: 'vantage',  name: 'Vantage GT',        shape: 'coupe',   top: 199, accel: 5, handling: 3, econ: 1,
+    color: 'red',      blurb: 'Italian exotic. Nothing on the road touches it — if you can feed it.' },
+  { id: 'roadmstr', name: 'Roadmaster 442',    shape: 'muscle',  top: 186, accel: 5, handling: 2, econ: 1,
+    color: 'graphite', blurb: 'Big-block muscle. Brutal off the line, allergic to corners.' },
+  { id: 'targa',    name: 'Targa 88',          shape: 'targa',   top: 182, accel: 3, handling: 5, econ: 3,
+    color: 'teal',     blurb: 'Open-top precision. Carves mountain passes like nothing else.' },
+  { id: 'arrow',    name: 'Silver Arrow Turbo',shape: 'sedan',   top: 178, accel: 4, handling: 4, econ: 3,
+    color: 'white',    blurb: 'European turbo sedan. Fast, composed, no bad habits.' },
+  { id: 'intercep', name: 'Interceptor SE',    shape: 'intercep',top: 172, accel: 3, handling: 3, econ: 3,
+    color: 'graphite', perk: 'radar',
+    blurb: 'Surplus highway-patrol unit. Its old radar gear sniffs speed traps from far out.' },
+  { id: 'brougham', name: 'Cruiser Brougham',  shape: 'brougham',top: 158, accel: 2, handling: 2, econ: 3,
+    color: 'sand',     blurb: 'Two tons of land yacht. Slow, thirsty in the hills, unbothered by everything.' },
+  { id: 'wagoneer', name: 'Wagoneer Estate',   shape: 'wagon',   top: 150, accel: 2, handling: 2, econ: 4,
+    color: 'green',    blurb: 'The family hauler. Sips fuel and skips gas stops the hotshots can\'t.' },
+  { id: 'sundowner',name: 'Sundowner 4x4',     shape: 'pickup',  top: 148, accel: 3, handling: 2, econ: 2,
+    color: 'orange',   perk: 'offroad',
+    blurb: 'High-riding ranch truck. Shoulder, grass and gravel barely slow it down.' },
+  { id: 'pony',     name: 'Pony LX',           shape: 'hatch',   top: 142, accel: 3, handling: 5, econ: 5,
+    color: 'blue',     blurb: 'Featherweight hatch. Huge range, dartlike steering, no top end.' },
+  { id: 'econovan', name: 'Econovan Custom',   shape: 'van',     top: 136, accel: 1, handling: 1, econ: 3,
+    color: 'white',    perk: 'tough',
+    blurb: 'Shag-carpeted box on wheels. Bounces off traffic that would spin anything else.' },
+];
+
 /* The four races. par = default record, in game-hours. */
 const RACES = [
   {

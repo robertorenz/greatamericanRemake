@@ -20,10 +20,7 @@ const PLAYER_Z       = CAM_HEIGHT * CAM_DEPTH;
 const DRAW_DIST      = 280;            // segments drawn (clear day)
 const RUMBLE_LEN     = 3;              // segments per rumble stripe
 
-const MAX_HI     = 19000;              // world units/sec  (~190 mph)
-const MAX_LO     = 9500;               //                  (~95 mph)
-const ACCEL_LO   = 5600;
-const ACCEL_HI   = 2400;
+const MAX_HI     = 19900;              // reference top speed (fastest car), for physics scaling
 const COAST      = -1700;
 const BRAKE      = -11000;
 const OFFROAD_MAX = 5200;
@@ -165,6 +162,129 @@ function mkCanvas(w, h) {
   return c;
 }
 function px(ctx, x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); }
+
+function shadeHex(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = clamp(Math.round(((n >> 16) & 255) * f), 0, 255);
+  const gr = clamp(Math.round(((n >> 8) & 255) * f), 0, 255);
+  const b = clamp(Math.round((n & 255) * f), 0, 255);
+  return `rgb(${r},${gr},${b})`;
+}
+
+/* Parametric rear-view vehicle painter for the player's garage */
+function drawVehicle(shape, hex) {
+  const c = mkCanvas(128, 104), g = c.getContext('2d');
+  const dark = shadeHex(hex, 0.62), darker = shadeHex(hex, 0.42);
+  const glass = '#26303c', chrome = '#b8bcc2', rubber = '#15161a', hub = '#3a3d44';
+  const W = 128;
+  const wheels = (y, h, inset, hubCol) => {
+    px(g, inset, y, 26, h, rubber); px(g, W - inset - 26, y, 26, h, rubber);
+    px(g, inset + 4, y + 4, 18, Math.max(6, h - 16), hubCol || hub);
+    px(g, W - inset - 22, y + 4, 18, Math.max(6, h - 16), hubCol || hub);
+  };
+  const tails = (y, w, h) => { px(g, 10, y, w, h, '#d83a28'); px(g, W - 10 - w, y, w, h, '#d83a28'); };
+  const plate = y => px(g, 46, y, 36, 7, '#9aa0a8');
+  px(g, 8, 92, 112, 10, 'rgba(0,0,0,0.35)');                       // shadow
+  let worldW = 700;
+
+  switch (shape) {
+    case 'coupe':      // low, wide, full-width light strip
+      wheels(68, 24, 8);
+      px(g, 12, 40, 104, 12, hex);
+      px(g, 6, 48, 116, 26, hex);
+      px(g, 24, 26, 80, 18, dark); px(g, 30, 30, 68, 12, glass);
+      px(g, 6, 68, 116, 8, darker);
+      px(g, 10, 54, 108, 6, '#d83a28');
+      px(g, 20, 62, 14, 4, darker); px(g, 94, 62, 14, 4, darker);
+      plate(78); worldW = 720; break;
+
+    case 'muscle':     // spoiler, dual exhaust
+      wheels(66, 28, 6);
+      px(g, 12, 12, 104, 6, darker);                               // spoiler blade
+      px(g, 20, 18, 6, 10, darker); px(g, 102, 18, 6, 10, darker);
+      px(g, 30, 20, 68, 18, dark); px(g, 36, 24, 56, 12, glass);
+      px(g, 8, 42, 112, 32, hex);
+      px(g, 8, 68, 112, 10, darker);
+      tails(50, 16, 8); plate(76);
+      px(g, 28, 84, 12, 6, chrome); px(g, 88, 84, 12, 6, chrome);
+      worldW = 730; break;
+
+    case 'targa':      // open top, silver hoop, headrests
+      wheels(68, 24, 8);
+      px(g, 24, 24, 80, 8, chrome);                                // rollbar
+      px(g, 28, 32, 72, 12, '#1c2026');                            // cockpit
+      px(g, 38, 27, 14, 11, '#33383f'); px(g, 76, 27, 14, 11, '#33383f');
+      px(g, 12, 42, 104, 10, hex);
+      px(g, 6, 50, 116, 24, hex);
+      px(g, 6, 66, 116, 8, darker);
+      tails(54, 14, 7); plate(78); worldW = 700; break;
+
+    case 'sedan':
+      wheels(66, 26, 10);
+      px(g, 20, 18, 88, 20, dark); px(g, 26, 22, 76, 14, glass);
+      px(g, 14, 34, 100, 12, hex);
+      px(g, 8, 42, 112, 34, hex);
+      px(g, 8, 68, 112, 10, darker);
+      tails(52, 14, 8); plate(76); worldW = 700; break;
+
+    case 'intercep':   // unmarked cruiser: steel wheels, antenna, spotlight
+      wheels(66, 26, 10, chrome);
+      px(g, 100, 4, 3, 26, '#1a1c20');                             // whip antenna
+      px(g, 20, 18, 88, 20, dark); px(g, 26, 22, 76, 14, glass);
+      px(g, 14, 30, 10, 8, '#1a1c20');                             // spotlight
+      px(g, 14, 34, 100, 12, hex);
+      px(g, 8, 42, 112, 34, hex);
+      px(g, 8, 68, 112, 10, darker);
+      tails(52, 14, 8); plate(76); worldW = 700; break;
+
+    case 'brougham':   // land yacht: vinyl roof, chrome bumper
+      wheels(68, 26, 4);
+      px(g, 14, 16, 100, 24, '#4a443c');                           // vinyl roof
+      px(g, 22, 22, 84, 15, glass);
+      px(g, 10, 38, 108, 8, hex);
+      px(g, 4, 44, 120, 32, hex);
+      px(g, 4, 70, 120, 10, chrome);                               // chrome bumper
+      tails(52, 18, 8); plate(80); worldW = 770; break;
+
+    case 'wagon':      // long roof, rails, tall glass
+      wheels(66, 26, 10);
+      px(g, 20, 10, 88, 4, '#8a8f96');                             // roof rails
+      px(g, 16, 14, 96, 28, dark); px(g, 22, 18, 84, 22, glass);
+      px(g, 8, 40, 112, 36, hex);
+      px(g, 8, 68, 112, 10, darker);
+      tails(46, 10, 14); plate(78); worldW = 720; break;
+
+    case 'pickup':     // high clearance, tailgate
+      wheels(60, 32, 8);
+      px(g, 30, 12, 68, 24, hex);                                  // cab
+      px(g, 38, 16, 52, 14, glass);
+      px(g, 8, 36, 112, 34, hex);                                  // tailgate
+      px(g, 16, 48, 96, 9, dark);                                  // body stripe
+      px(g, 8, 62, 112, 8, darker);
+      tails(40, 10, 10); plate(74); worldW = 740; break;
+
+    case 'van':        // tall box, high windows, ladder
+      wheels(66, 26, 8);
+      px(g, 10, 8, 108, 64, hex);
+      px(g, 10, 8, 108, 8, dark);                                  // roof cap
+      px(g, 22, 20, 34, 16, glass); px(g, 72, 20, 34, 16, glass);
+      px(g, 63, 20, 2, 48, dark);                                  // door seam
+      px(g, 14, 24, 4, 44, '#9aa0a8');                             // ladder
+      px(g, 12, 30, 8, 3, '#9aa0a8'); px(g, 12, 42, 8, 3, '#9aa0a8'); px(g, 12, 54, 8, 3, '#9aa0a8');
+      px(g, 10, 64, 108, 8, darker);
+      tails(50, 10, 12); plate(76); worldW = 760; break;
+
+    case 'hatch':      // small and narrow
+    default:
+      wheels(66, 24, 16);
+      px(g, 28, 18, 72, 24, dark); px(g, 34, 22, 60, 18, glass);
+      px(g, 22, 40, 84, 8, hex);
+      px(g, 18, 46, 92, 30, hex);
+      px(g, 18, 68, 92, 8, darker);
+      tails(48, 10, 9); plate(76); worldW = 620; break;
+  }
+  return { c, worldW };
+}
 
 function drawCarBack(body, dark, glassCol, isCop) {
   const c = mkCanvas(128, 92), g = c.getContext('2d');
@@ -335,6 +455,36 @@ function drawGasSign() {
   g.font = 'bold 28px Impact, sans-serif'; g.fillText('GAS', 56, 52);
   return { c, worldW: 700 };
 }
+/* Interstate-style blue services sign with a fuel-pump glyph */
+function drawServiceSign(main, sub) {
+  const c = mkCanvas(240, 200), g = c.getContext('2d');
+  px(g, 46, 120, 12, 80, '#8a8f96'); px(g, 182, 120, 12, 80, '#8a8f96');
+  px(g, 8, 8, 224, 116, '#2b5d8f');
+  g.strokeStyle = '#f2f0e8'; g.lineWidth = 5; g.strokeRect(12, 12, 216, 108);
+  px(g, 28, 34, 30, 44, '#f2f0e8');                    // pump body
+  px(g, 33, 40, 20, 14, '#2b5d8f');                    // pump window
+  px(g, 58, 44, 4, 4, '#f2f0e8'); px(g, 60, 44, 4, 26, '#f2f0e8');  // hose
+  g.fillStyle = '#f2f0e8'; g.textAlign = 'left';
+  g.font = 'bold 30px Impact, "Arial Narrow", sans-serif';
+  g.fillText(main, 74, 62, 150);
+  g.font = 'bold 22px "Arial Narrow", Arial, sans-serif';
+  g.fillText(sub, 28, 106, 192);
+  return { c, worldW: 1750 };
+}
+
+/* Green EXIT panel with right arrow, at the mouth of the ramp */
+function drawExitSign() {
+  const c = mkCanvas(150, 190), g = c.getContext('2d');
+  px(g, 68, 92, 12, 98, '#8a8f96');
+  px(g, 8, 8, 134, 84, '#12633f');
+  g.strokeStyle = '#f2f0e8'; g.lineWidth = 4; g.strokeRect(11, 11, 128, 78);
+  g.fillStyle = '#f2f0e8'; g.textAlign = 'center';
+  g.font = 'bold 32px Impact, sans-serif'; g.fillText('EXIT', 75, 46);
+  g.beginPath(); g.moveTo(45, 68); g.lineTo(90, 68); g.lineTo(90, 58); g.lineTo(114, 73);
+  g.lineTo(90, 88); g.lineTo(90, 78); g.lineTo(45, 78); g.closePath(); g.fill();
+  return { c, worldW: 900 };
+}
+
 function drawStation() {
   const c = mkCanvas(300, 170), g = c.getContext('2d');
   px(g, 24, 30, 252, 16, '#e8e2d2');                  // canopy
@@ -379,7 +529,7 @@ function drawBanner(cityName) {
 }
 
 function buildSprites() {
-  SPR.playerCar = drawCarBack('#c8442c', '#7e2418', '#26303c', false);
+  SPR.playerCar = drawVehicle('coupe', '#c8442c');
   SPR.sedan1 = drawCarBack('#3c6ea5', '#24466b', '#26303c', false);
   SPR.sedan2 = drawCarBack('#b0872f', '#7d5e1e', '#26303c', false);
   SPR.sedan3 = drawCarBack('#4d7a45', '#33522d', '#26303c', false);
@@ -393,6 +543,10 @@ function buildSprites() {
   SPR.shack = drawShack();
   SPR.limitSign = drawLimitSign(); SPR.gasSign = drawGasSign();
   SPR.station = drawStation(); SPR.skyline = drawSkyline();
+  SPR.exitSign = drawExitSign();
+  SPR.svc8 = drawServiceSign('GAS · FOOD', 'EXIT 8 MILES');
+  SPR.svc4 = drawServiceSign('GAS', 'EXIT 4 MILES');
+  SPR.svcNext = drawServiceSign('GAS', 'NEXT RIGHT');
   SPR.billboards = BILLBOARD_TEXTS.map(t => drawBillboard(t));
 }
 
@@ -400,16 +554,23 @@ function buildSprites() {
  * Global state
  * ---------------------------------------------------------- */
 const state = {
-  screen: 'title',       // title | map | drive
+  screen: 'title',       // title | garage | map | drive
   paused: false,
   modalOpen: false,
   race: null,            // { def, current, path[], clock, startClock, legsDone }
   leg: null,             // active driving leg
+  car: null,             // resolved car stats (see resolveCar)
+  pendingRace: null,
+  garage: { carId: 'vantage', colorId: 'red' },
   keys: {},
   mapHover: null,
   bgOffset: 0,
   stars: [],
 };
+try {
+  const saved = JSON.parse(localStorage.getItem('gacrr.garage') || 'null');
+  if (saved && CARS.some(c => c.id === saved.carId)) state.garage = saved;
+} catch (e) { /* keep defaults */ }
 for (let i = 0; i < 110; i++) state.stars.push([Math.random(), Math.random() * 0.55, rand(0.4, 1)]);
 
 const cvs = { game: null, map: null, gctx: null, mctx: null };
@@ -448,7 +609,7 @@ function hideModal() {
  * ---------------------------------------------------------- */
 function showScreen(name) {
   state.screen = name;
-  for (const s of ['title', 'map', 'drive'])
+  for (const s of ['title', 'garage', 'map', 'drive'])
     document.getElementById('screen-' + s).classList.toggle('active', s === name);
 }
 
@@ -465,9 +626,124 @@ function buildTitle() {
       `<span class="race-name">${race.name}</span>` +
       `<span class="race-blurb">${race.blurb}</span>` +
       `<span class="race-record">RECORD ${Math.floor(rec)}h ${String(Math.round((rec % 1) * 60)).padStart(2, '0')}m</span>`;
-    el.onclick = () => { AudioSys.init(); startRace(race); };
+    el.onclick = () => { AudioSys.init(); openGarage(race); };
     list.appendChild(el);
   }
+}
+
+/* ---------- Garage ---------- */
+const PERK_LABEL = {
+  radar: 'Long-range radar detector',
+  offroad: 'Barely slowed by the shoulder',
+  tough: 'Shrugs off collisions',
+};
+
+function statTicks(label, n) {
+  let t = `<span class="stat-row"><i>${label}</i>`;
+  for (let i = 1; i <= 5; i++) t += `<b${i <= n ? ' class="on"' : ''}></b>`;
+  return t + '</span>';
+}
+function topRating(mph) { return mph >= 190 ? 5 : mph >= 175 ? 4 : mph >= 155 ? 3 : mph >= 145 ? 2 : 1; }
+
+function buildGarage() {
+  const grid = document.getElementById('garage-grid');
+  grid.innerHTML = '';
+  for (const car of CARS) {
+    const card = document.createElement('button');
+    card.className = 'car-card';
+    card.dataset.car = car.id;
+    card.innerHTML =
+      `<canvas class="car-preview" width="128" height="104"></canvas>
+       <span class="car-name">${car.name}</span>
+       <span class="car-top">${car.top} MPH</span>
+       <span class="car-stats">${statTicks('SPD', topRating(car.top))}${statTicks('ACC', car.accel)}${statTicks('GRP', car.handling)}${statTicks('MPG', car.econ)}</span>
+       <span class="car-blurb">${car.blurb}</span>
+       ${car.perk ? `<span class="car-perk">★ ${PERK_LABEL[car.perk]}</span>` : '<span class="car-perk none">&nbsp;</span>'}`;
+    card.onclick = () => {
+      state.garage.carId = car.id;
+      AudioSys.init(); AudioSys.beep(520, 0.04, 0.04);
+      refreshGarage();
+    };
+    grid.appendChild(card);
+  }
+
+  const sw = document.getElementById('garage-colors');
+  sw.innerHTML = '';
+  for (const col of CAR_COLORS) {
+    const b = document.createElement('button');
+    b.className = 'swatch';
+    b.dataset.color = col.id;
+    b.style.background = col.hex;
+    b.title = col.name;
+    b.setAttribute('aria-label', col.name);
+    b.onclick = () => {
+      state.garage.colorId = col.id;
+      AudioSys.beep(700, 0.04, 0.04);
+      refreshGarage();
+    };
+    sw.appendChild(b);
+  }
+
+  document.getElementById('garage-back').onclick = () => showScreen('title');
+  document.getElementById('garage-start').onclick = launchRace;
+}
+
+function garageColorHex() {
+  const col = CAR_COLORS.find(c => c.id === state.garage.colorId);
+  return col ? col.hex : CAR_COLORS[0].hex;
+}
+
+function refreshGarage() {
+  const hex = garageColorHex();
+  document.querySelectorAll('.car-card').forEach(card => {
+    const def = CARS.find(c => c.id === card.dataset.car);
+    const selected = def.id === state.garage.carId;
+    card.classList.toggle('selected', selected);
+    const cv = card.querySelector('.car-preview'), g = cv.getContext('2d');
+    const colHex = selected ? hex : CAR_COLORS.find(c => c.id === def.color).hex;
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.drawImage(drawVehicle(def.shape, colHex).c, 0, 0);
+  });
+  document.querySelectorAll('.swatch').forEach(s =>
+    s.classList.toggle('selected', s.dataset.color === state.garage.colorId));
+  const def = CARS.find(c => c.id === state.garage.carId);
+  const col = CAR_COLORS.find(c => c.id === state.garage.colorId);
+  document.getElementById('garage-start').textContent =
+    `Hit the road — ${col ? col.name + ' ' : ''}${def.name}`;
+}
+
+function openGarage(raceDef) {
+  state.pendingRace = raceDef;
+  document.getElementById('garage-race').textContent =
+    `${raceDef.name}: ${CITIES[raceDef.from].name} → ${CITIES[raceDef.to].name}`;
+  refreshGarage();
+  showScreen('garage');
+}
+
+function resolveCar() {
+  const def = CARS.find(c => c.id === state.garage.carId) || CARS[0];
+  const hex = garageColorHex();
+  const maxHi = def.top * 100;
+  return {
+    def, hex,
+    maxHi,
+    maxLo: maxHi * 0.52,
+    accelLo: 3800 + def.accel * 450,
+    accelHi: 1450 + def.accel * 270,
+    steerMul: 0.82 + def.handling * 0.07,
+    burnMul: 1.36 - def.econ * 0.13,
+    radarSegs: def.perk === 'radar' ? 420 : 260,
+    offroad: def.perk === 'offroad',
+    tough: def.perk === 'tough',
+  };
+}
+
+function launchRace() {
+  localStorage.setItem('gacrr.garage', JSON.stringify(state.garage));
+  state.car = resolveCar();
+  SPR.playerCar = drawVehicle(state.car.def.shape, state.car.hex);
+  document.getElementById('hud-car').textContent = state.car.def.name.toUpperCase();
+  startRace(state.pendingRace);
 }
 
 function startRace(raceDef) {
@@ -700,14 +976,34 @@ function beginLeg(n) {
     sIdx += randInt(6, region === REGIONS.desert ? 26 : 16);
   }
 
-  /* --- gas stations (roughly every 100–135 miles) --- */
+  /* --- gas exits (roughly every 100–135 miles): signed ramp, apron, pumps --- */
+  const apronFrac = (i, st) => {
+    if (i < st.pumpsStart) return clamp((i - st.rampStart) / (st.pumpsStart - st.rampStart), 0, 1);
+    if (i <= st.pumpsEnd) return 1;
+    return clamp(1 - (i - st.pumpsEnd) / (st.rampEnd - st.pumpsEnd), 0, 1);
+  };
   let gasMile = rand(85, 120);
   while (gasMile < n.miles - 30) {
     const z = Math.round(gasMile * SEG_PER_MILE);
-    leg.stations.push({ segStart: z, segEnd: z + 22, used: false });
-    segs[z - 150] && segs[z - 150].sprites.push({ spr: pick(SPR.billboards), offset: 1.9 });
-    segs[z - 60] && segs[z - 60].sprites.push({ spr: SPR.gasSign, offset: 1.5 });
-    segs[z + 8] && segs[z + 8].sprites.push({ spr: SPR.station, offset: 2.5 });
+    const st = { rampStart: z, pumpsStart: z + 30, pumpsEnd: z + 80, rampEnd: z + 105, warned: false };
+    if (st.rampEnd < finishSegs - 60) {
+      leg.stations.push(st);
+      // clear random scenery from the right side so signs and pumps stand alone
+      for (let i = Math.max(0, z - 250); i <= st.rampEnd + 15 && i < segs.length; i++)
+        segs[i].sprites = segs[i].sprites.filter(s => s.offset < 0);
+      for (let i = st.rampStart; i <= st.rampEnd && i < segs.length; i++) {
+        segs[i].apronP1 = apronFrac(i, st);
+        segs[i].apronP2 = apronFrac(i + 1, st);
+      }
+      const putS = (at, spr, off) => { if (segs[at]) segs[at].sprites.push({ spr, offset: off ?? 1.7 }); };
+      putS(z - 240, SPR.svc8);
+      putS(z - 120, SPR.svc4);
+      putS(z - 45, SPR.svcNext);
+      putS(z + 4, SPR.exitSign, 1.5);
+      putS(st.pumpsStart + 6, SPR.gasSign, 2.1);
+      putS(st.pumpsStart + 16, SPR.station, 2.8);
+      putS(st.pumpsEnd + 10, SPR.gasSign, 2.1);
+    }
     gasMile += rand(100, 135);
   }
 
@@ -772,10 +1068,12 @@ function updateDrive(dt) {
   const leg = state.leg, race = state.race, k = state.keys;
   race.clock += dt * CLOCK_SCALE;
 
+  const CAR = state.car;
   const grip = gripOf(leg);
   const maxSpeed = leg.fuel <= 0 ? 2600
-    : (leg.gear === 'LO' ? MAX_LO : MAX_HI) * (leg.weather === 'snow' ? 0.8 : 1);
-  const sf = clamp(leg.speed / MAX_HI, 0, 1);
+    : (leg.gear === 'LO' ? CAR.maxLo : CAR.maxHi) * (leg.weather === 'snow' ? 0.8 : 1);
+  const sf = clamp(leg.speed / CAR.maxHi, 0, 1);   // relative to this car's ceiling
+  const sfA = clamp(leg.speed / MAX_HI, 0, 1);     // absolute speed, for physics
 
   /* --- police bust sequence overrides control --- */
   if (leg.busted) {
@@ -805,25 +1103,30 @@ function updateDrive(dt) {
   } else {
     /* --- normal control --- */
     const steer = (k.ArrowLeft || k.KeyA ? -1 : 0) + (k.ArrowRight || k.KeyD ? 1 : 0);
-    leg.playerX += steer * dt * 2.1 * (0.35 + 0.65 * sf) * grip;
+    leg.playerX += steer * dt * 2.1 * CAR.steerMul * (0.35 + 0.65 * sf) * grip;
 
-    /* centrifugal force: grows with speed squared and with lost grip —
-       a tight curve taken flat out WILL throw you onto the shoulder */
+    /* centrifugal force: grows with absolute speed squared and with lost grip —
+       a tight curve taken flat out WILL throw you off the road */
     const seg = findSegment(leg, leg.position + PLAYER_Z);
-    leg.playerX -= dt * sf * sf * seg.curve * 0.28 * (2 - grip);
+    leg.playerX -= dt * sfA * sfA * seg.curve * 0.40 * (2 - grip);
 
     /* road crown + crosswind wander: the car never tracks perfectly straight,
        so straights need constant small corrections (worse in rain/snow) */
     leg.wanderT = (leg.wanderT || 0) + dt;
     leg.playerX += (Math.sin(leg.wanderT * 0.8) * 0.6 + Math.sin(leg.wanderT * 2.7) * 0.4)
-      * 0.12 * sf * sf * (2 - grip) * dt;
+      * 0.12 * sfA * sfA * (2 - grip) * dt;
 
-    if (k.ArrowUp || k.KeyW) leg.speed += (leg.gear === 'LO' ? ACCEL_LO : ACCEL_HI) * dt;
+    if (k.ArrowUp || k.KeyW) leg.speed += (leg.gear === 'LO' ? CAR.accelLo : CAR.accelHi) * dt;
     else if (k.ArrowDown || k.KeyS) leg.speed += BRAKE * grip * dt;
     else leg.speed += COAST * dt;
 
-    if (Math.abs(leg.playerX) > 1 && leg.speed > OFFROAD_MAX)
-      leg.speed += (BRAKE / 1.6) * dt;
+    /* off the pavement — unless we're on a gas-exit apron (or driving the 4x4) */
+    const apron = seg.apronP1 || 0;
+    const pavedRight = 1 + 1.1 * apron;
+    const off = leg.playerX > 0 ? leg.playerX > pavedRight : leg.playerX < -1;
+    const offCap = CAR.offroad ? OFFROAD_MAX * 1.75 : OFFROAD_MAX;
+    if (off && leg.speed > offCap)
+      leg.speed += (BRAKE / (CAR.offroad ? 3.2 : 1.6)) * dt;
     leg.speed = clamp(leg.speed, 0, maxSpeed);
     leg.playerX = clamp(leg.playerX, -1.9, 1.9);
   }
@@ -831,9 +1134,9 @@ function updateDrive(dt) {
   const prevPos = leg.position;
   leg.position = Math.min(leg.position + leg.speed * dt, leg.trackLen - 1);
 
-  /* --- fuel: burnPerMile() is % of tank per mile (55 mph ≈ 540 mi range, flat out ≈ 215 mi) --- */
+  /* --- fuel: burnPerMile() is % of tank per mile, scaled by the car's thirst --- */
   const milesMoved = (leg.position - prevPos) / UNITS_PER_MILE;
-  leg.fuel = Math.max(0, leg.fuel - milesMoved * burnPerMile(sf));
+  leg.fuel = Math.max(0, leg.fuel - milesMoved * burnPerMile(sf) * CAR.burnMul);
   if (leg.fuel < 18 && !leg.lowFuelWarned) {
     leg.lowFuelWarned = true;
     setBanner('LOW FUEL — WATCH FOR GAS SIGNS', 4, 'warn');
@@ -841,17 +1144,24 @@ function updateDrive(dt) {
   }
   if (leg.fuel <= 0 && leg.speed > 2700) setBanner('OUT OF GAS — LIMP TO A STATION', 3, 'warn');
 
-  /* --- refuel zones --- */
+  /* --- gas exits: pull onto the apron, stop at the pumps --- */
   leg.refueling = false;
   const pSeg = Math.floor(leg.position / SEG_LEN);
   for (const st of leg.stations) {
-    if (pSeg >= st.segStart - 4 && pSeg <= st.segEnd) {
-      if (mphOf(leg.speed) < 22 && leg.playerX > 0.55) {
+    if (!st.warned && pSeg >= st.rampStart - 240 && pSeg < st.rampStart && leg.fuel < 55) {
+      st.warned = true;
+      setBanner("GAS EXIT AHEAD — DON'T MISS IT", 3.5, 'warn');
+    }
+    if (pSeg >= st.pumpsStart && pSeg <= st.pumpsEnd) {
+      const atPumps = leg.playerX > 1.12;
+      if (atPumps && mphOf(leg.speed) < 4) {
         leg.refueling = true;
         if (leg.fuel < 100) {
-          leg.fuel = Math.min(100, leg.fuel + 22 * dt);
+          leg.fuel = Math.min(100, leg.fuel + 26 * dt);
           leg.lowFuelWarned = leg.fuel < 18;
         }
+      } else if (mphOf(leg.speed) < 32 && leg.fuel < 97 && !leg.banner) {
+        setBanner(atPumps ? 'STOP AT THE PUMPS' : 'PULL RIGHT INTO THE STATION', 0.4, 'ok');
       }
     }
   }
@@ -868,31 +1178,35 @@ function updateDrive(dt) {
       const hitZ = (dz > -150 && dz < 150) || (relPrev > 120 && dz < -120 && relPrev < 800);
       if (hitZ && Math.abs(car.offset - leg.playerX) < 0.34 && leg.speed > car.speed - 300) {
         race.crashes++;
-        leg.crashT = 1.4; leg.crashCooldown = 2.4;
-        leg.speed = Math.min(leg.speed, car.speed * 0.3);
+        leg.crashT = CAR.tough ? 0.8 : 1.4;
+        leg.crashCooldown = 2.4;
+        leg.speed = Math.min(leg.speed, car.speed * (CAR.tough ? 0.55 : 0.3));
         AudioSys.crash();
-        setBanner('CRASH!', 2.2, 'bad');
+        setBanner(CAR.tough ? 'BUMPED!' : 'CRASH!', 2.2, 'bad');
       }
     }
   }
   leg.crashCooldown = Math.max(0, leg.crashCooldown - dt);
 
-  /* --- speed traps + radar detector --- */
+  /* --- speed traps + radar detector (range depends on the car) --- */
+  const radarRange = CAR.radarSegs * SEG_LEN;
   leg.radarDist = Infinity;
   const mph = mphOf(leg.speed);
   for (const cop of leg.cops) {
     if (cop.busted) continue;
     const ahead = cop.z - leg.position;
-    if (ahead > 0 && ahead < 260 * SEG_LEN) leg.radarDist = Math.min(leg.radarDist, ahead);
+    if (ahead > 0 && ahead < radarRange) leg.radarDist = Math.min(leg.radarDist, ahead);
     if (prevPos < cop.z && leg.position >= cop.z && mph > BUST_MPH && !leg.busted && leg.crashT <= 0) {
       cop.busted = true;
       leg.busted = { t: 0, mph, ticketed: false };
       setBanner('BUSTED — PULL OVER', 3, 'bad');
     }
   }
-  if (leg.radarDist < 260 * SEG_LEN && !leg.busted) {
+  leg.radarOn = leg.radarDist < radarRange;
+  leg.radarClose = leg.radarDist < radarRange * 0.23;
+  if (leg.radarOn && !leg.busted) {
     const now = performance.now();
-    const interval = lerp(120, 900, clamp(leg.radarDist / (260 * SEG_LEN), 0, 1));
+    const interval = lerp(120, 900, clamp(leg.radarDist / radarRange, 0, 1));
     if (now - AudioSys.lastBeep > interval) { AudioSys.lastBeep = now; AudioSys.beep(); }
   }
 
@@ -1096,6 +1410,19 @@ function renderDrive(t, dt) {
     poly(g, p1.x + p1.w + r1, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x + p2.w + r2, p2.y, rumbleA[stripe]);
     poly(g, p1.x - p1.w, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x - p2.w, p2.y, roadCols[stripe]);
 
+    /* gas-exit apron: extra pavement opening up on the right */
+    const a1 = (seg.apronP1 || 0) * 1.1, a2 = (seg.apronP2 || 0) * 1.1;
+    if (a1 > 0.01 || a2 > 0.01) {
+      poly(g, p1.x + p1.w, p1.y, p1.x + p1.w * (1 + a1) + p1.w / 8, p1.y,
+        p2.x + p2.w * (1 + a2) + p2.w / 8, p2.y, p2.x + p2.w, p2.y,
+        night ? '#3d3e44' : '#7a7a71');
+      if (stripe === 0 && p1.w > 40) {
+        const e1 = p1.w / 36, e2 = p2.w / 36;
+        poly(g, p1.x + p1.w - e1, p1.y, p1.x + p1.w + e1, p1.y,
+          p2.x + p2.w + e2, p2.y, p2.x + p2.w - e2, p2.y, laneCol);
+      }
+    }
+
     if (stripe === 0 && p1.w > 40) {
       const l1 = p1.w / 36, l2 = p2.w / 36;
       for (let lane = 1; lane < LANES; lane++) {
@@ -1206,8 +1533,8 @@ function drawWorldSprite(g, spr, destX, destY, scale, clipY, W, alpha) {
 function drawPlayer(g, W, H, t) {
   const leg = state.leg;
   const spr = SPR.playerCar;
-  const sf = leg.speed / MAX_HI;
-  const w = W * 0.26, h = w * (spr.c.height / spr.c.width);
+  const sf = leg.speed / state.car.maxHi;
+  const w = W * 0.26 * (spr.worldW / 700), h = w * (spr.c.height / spr.c.width);
   const bounce = Math.sin(t / 55) * sf * 2.5 +
     (Math.abs(leg.playerX) > 1 && leg.speed > 1000 ? Math.sin(t / 28) * 3.5 : 0);
   const steer = (state.keys.ArrowLeft || state.keys.KeyA ? -1 : 0) + (state.keys.ArrowRight || state.keys.KeyD ? 1 : 0);
@@ -1246,8 +1573,7 @@ function updateHud() {
   hud['gear-hi'].classList.toggle('on', leg.gear === 'HI');
   hud['fuel-fill'].style.width = leg.fuel.toFixed(1) + '%';
   hud['fuel-fill'].classList.toggle('low', leg.fuel < 18);
-  const radarOn = leg.radarDist < 260 * SEG_LEN;
-  hud.radar.classList.toggle('on', radarOn && (Math.floor(performance.now() / 180) % 2 === 0 || leg.radarDist < 60 * SEG_LEN));
+  hud.radar.classList.toggle('on', !!leg.radarOn && (Math.floor(performance.now() / 180) % 2 === 0 || !!leg.radarClose));
   hud.clock.textContent = fmtClock(race.clock);
   hud.day.textContent = 'DAY ' + (Math.floor(race.clock / 86400) + 1);
   const milesLeft = Math.max(0, Math.ceil((leg.finishZ - leg.position) / UNITS_PER_MILE));
@@ -1361,6 +1687,7 @@ window.addEventListener('DOMContentLoaded', () => {
   bindHud();
   bindInput();
   buildTitle();
+  buildGarage();
   showScreen('title');
   requestAnimationFrame(frame);
 });

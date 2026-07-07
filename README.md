@@ -35,9 +35,14 @@ Your best times are stored locally (localStorage) and become the new record to b
 
 - **Speed traps** — the radar detector lamp flickers and beeps as you approach a
   parked cruiser. Pass it above 68 mph and you're pulled over: 45 minutes lost.
-- **Fuel** — flat-out driving roughly halves your range. Gas stations appear
-  every ~100–135 miles; slow under 22 mph on the right shoulder to refuel.
-  Run dry and you limp at 30 mph.
+- **The garage** — 10 cars from exotic to shag-carpet van, each with real
+  stat differences (top speed, acceleration, grip, economy) and three with
+  perks: a long-range radar detector, off-road toughness, or crash resistance.
+  Eight paint colors. Your pick is remembered.
+- **Fuel** — flat-out driving roughly halves your range. Signed gas exits
+  appear every ~100–135 miles: blue services signs count down to the ramp,
+  then you pull onto the exit apron, stop at the pumps, and the tank fills
+  while the race clock keeps running. Run dry and you limp at 30 mph.
 - **Traffic** — sedans, wagons and semis in three lanes. Rear-end one and you
   spin out.
 - **Cornering** — centrifugal force grows with the square of your speed: a tight

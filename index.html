@@ -41,6 +41,28 @@
   </div>
 </section>
 
+<!-- ================= GARAGE ================= -->
+<section id="screen-garage" class="screen">
+  <div class="garage-wrap">
+    <div class="garage-head">
+      <p class="side-kicker">GARAGE</p>
+      <h2>Pick your ride</h2>
+      <p id="garage-race" class="side-route">—</p>
+    </div>
+    <div id="garage-grid" class="garage-grid"></div>
+    <div class="garage-foot">
+      <div class="color-pick">
+        <span class="dash-label">PAINT</span>
+        <div id="garage-colors" class="color-row"></div>
+      </div>
+      <div class="garage-actions">
+        <button id="garage-back" class="btn btn-ghost">Back</button>
+        <button id="garage-start" class="btn btn-primary">Hit the road</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= MAP / ROAD ATLAS ================= -->
 <section id="screen-map" class="screen">
   <div class="map-wrap">
@@ -72,6 +94,7 @@
 <section id="screen-drive" class="screen">
   <div class="drive-stage">
     <div class="drive-topbar">
+      <span class="chip" id="hud-car">—</span>
       <span class="chip"><span id="hud-day">DAY 1</span> · <span id="hud-clock">8:00 AM</span></span>
       <span class="chip chip-next" id="hud-next">—</span>
       <span class="chip" id="hud-weather">—</span>
@@ -100,7 +123,7 @@
           <div class="fuel-track"><div id="hud-fuel-fill"></div></div>
           <span class="fuel-f">F</span>
         </div>
-        <span class="dash-label">FUEL — STOP AT GAS, RIGHT SHOULDER</span>
+        <span class="dash-label">FUEL — TAKE THE GAS EXIT, STOP AT THE PUMPS</span>
       </div>
       <div class="dash-cell dash-radar">
         <span id="hud-radar" class="radar-lamp"></span>
