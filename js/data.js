@@ -154,7 +154,7 @@ const REGIONS = {
     rumble: ['#c9c4b4', '#a4402e'],
     horizon: '#8a5f38',
     sprites: ['cactus', 'cactus', 'mesa', 'billboard', 'deadtree'],
-    weather: { clear: 0.9, rain: 0.04, fog: 0.06, snow: 0 },
+    weather: { clear: 0.9, rain: 0.04, fog: 0.06, snow: 0, sleet: 0 },
     curviness: 0.65, hilliness: 0.5,
   },
   mountain: {
@@ -163,7 +163,7 @@ const REGIONS = {
     rumble: ['#cfc9bb', '#a4402e'],
     horizon: '#4d5e56',
     sprites: ['pine', 'pine', 'pine', 'boulder', 'billboard'],
-    weather: { clear: 0.5, rain: 0.15, fog: 0.1, snow: 0.25 },
+    weather: { clear: 0.44, rain: 0.12, fog: 0.1, snow: 0.22, sleet: 0.12 },
     curviness: 1.15, hilliness: 1.0,
   },
   plains: {
@@ -172,7 +172,7 @@ const REGIONS = {
     rumble: ['#d3cebe', '#a4402e'],
     horizon: '#6f8749',
     sprites: ['barn', 'silo', 'billboard', 'tree', 'tree'],
-    weather: { clear: 0.75, rain: 0.2, fog: 0.05, snow: 0 },
+    weather: { clear: 0.65, rain: 0.16, fog: 0.05, snow: 0.07, sleet: 0.07 },
     curviness: 0.5, hilliness: 0.3,
   },
   south: {
@@ -181,7 +181,7 @@ const REGIONS = {
     rumble: ['#d3cebe', '#a4402e'],
     horizon: '#517543',
     sprites: ['tree', 'tree', 'palm', 'billboard', 'shack'],
-    weather: { clear: 0.55, rain: 0.35, fog: 0.1, snow: 0 },
+    weather: { clear: 0.55, rain: 0.35, fog: 0.1, snow: 0, sleet: 0 },
     curviness: 0.65, hilliness: 0.35,
   },
   coast: {
@@ -190,7 +190,7 @@ const REGIONS = {
     rumble: ['#d3cebe', '#a4402e'],
     horizon: '#4c6e5e',
     sprites: ['palm', 'pine', 'tree', 'billboard', 'palm'],
-    weather: { clear: 0.6, rain: 0.2, fog: 0.2, snow: 0 },
+    weather: { clear: 0.57, rain: 0.18, fog: 0.2, snow: 0, sleet: 0.05 },
     curviness: 0.95, hilliness: 0.6,
   },
   east: {
@@ -199,7 +199,7 @@ const REGIONS = {
     rumble: ['#d3cebe', '#a4402e'],
     horizon: '#54724a',
     sprites: ['tree', 'tree', 'billboard', 'barn', 'pine'],
-    weather: { clear: 0.6, rain: 0.28, fog: 0.12, snow: 0 },
+    weather: { clear: 0.46, rain: 0.22, fog: 0.12, snow: 0.08, sleet: 0.12 },
     curviness: 0.75, hilliness: 0.5,
   },
 };

@@ -53,8 +53,10 @@ Your best times are stored locally (localStorage) and become the new record to b
   the wheel. Both get meaner in rain and snow.
 - **Day/night cycle** — 1 real second = 1 game minute. Night shrinks visibility
   to your headlights.
-- **Regional weather** — rain (less grip), snow in the mountains (much less
-  grip, lower top speed), and coastal fog (short sight lines). The forecast
+- **Regional weather** — rain, sleet and snow (each cutting grip, throttle
+  and top speed harder than the last, with random hydroplane/ice slides at
+  speed), plus coastal fog (short sight lines). Snow and sleet reach the
+  northern plains and eastern seaboard, not just the mountains. The forecast
   shown on the atlas is the weather you'll get.
 - **Damage** — potholes and road debris litter the highway; hitting them (or
   crashing, or hammering the shoulder) racks up damage that bleeds away your

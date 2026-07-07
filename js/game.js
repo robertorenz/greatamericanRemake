@@ -892,12 +892,18 @@ function neighborsOf(cityId) {
 function rollWeather(region) {
   const w = REGIONS[region].weather;
   let r = Math.random();
-  for (const kind of ['snow', 'rain', 'fog']) {
-    if (r < w[kind]) return kind;
-    r -= w[kind];
+  for (const kind of ['snow', 'sleet', 'rain', 'fog']) {
+    const p = w[kind] || 0;
+    if (r < p) return kind;
+    r -= p;
   }
   return 'clear';
 }
+
+/* how much of the tires' grip survives the weather */
+const WEATHER_GRIP = { clear: 1, fog: 0.92, rain: 0.78, sleet: 0.65, snow: 0.55 };
+/* hard cap on top speed by weather */
+const WEATHER_CAP = { clear: 1, fog: 0.96, rain: 0.93, sleet: 0.86, snow: 0.78 };
 
 function enterMap() {
   const race = state.race;
@@ -922,7 +928,7 @@ function updateMapPanel() {
 
   const legs = document.getElementById('map-legs');
   legs.innerHTML = '';
-  const WLABEL = { clear: 'Clear', rain: 'Rain', snow: 'Snow', fog: 'Fog' };
+  const WLABEL = { clear: 'Clear', rain: 'Rain', snow: 'Snow', sleet: 'Sleet', fog: 'Fog' };
   for (const n of neighborsOf(race.current)) {
     const li = document.createElement('button');
     li.className = 'leg-option' + (race.forecast[n.to] !== 'clear' ? ' leg-weather' : '');
@@ -1212,9 +1218,7 @@ function findSegment(leg, z) {
 }
 
 function gripOf(leg) {
-  if (leg.weather === 'snow') return 0.55;
-  if (leg.weather === 'rain') return 0.78;
-  return 1;
+  return WEATHER_GRIP[leg.weather] || 1;
 }
 
 function updateDrive(dt) {
@@ -1225,7 +1229,7 @@ function updateDrive(dt) {
   const grip = gripOf(leg);
   /* damage bleeds top speed away: -35% at 99%, hard 35 mph limp at 100% */
   let maxSpeed = (leg.gear === 'LO' ? CAR.maxLo : CAR.maxHi)
-    * (leg.weather === 'snow' ? 0.8 : 1)
+    * (WEATHER_CAP[leg.weather] || 1)
     * (1 - 0.0035 * Math.min(leg.damage, 100));
   if (leg.fuel <= 0) maxSpeed = Math.min(maxSpeed, 2600);
   if (leg.damage >= 100) maxSpeed = Math.min(maxSpeed, 3500);
@@ -1279,8 +1283,23 @@ function updateDrive(dt) {
     if (bent > 0)
       leg.playerX += leg.pullDir * Math.pow(bent, 1.3) * 0.55 * (0.3 + 0.7 * sfA) * dt;
 
+    /* hydroplane / ice patches: random sideways slides on bad surfaces */
+    if (grip < 0.9) {
+      leg.slipT = (leg.slipT ?? rand(3, 8)) - dt;
+      if (leg.slipT <= 0 && sfA > 0.3) {
+        leg.slip = { dir: Math.random() < 0.5 ? -1 : 1, t: 0.5 };
+        leg.slipT = rand(4, 10) * grip * 1.5;      // worse surface = more often
+        setBanner(leg.weather === 'rain' ? 'HYDROPLANING!' : 'ICE!', 0.9, 'warn');
+      }
+      if (leg.slip && leg.slip.t > 0) {
+        leg.slip.t -= dt;
+        leg.playerX += leg.slip.dir * (1 - grip) * 2.6 * sfA * dt;
+      }
+    }
+
     if (k.ArrowUp || k.KeyW) {
-      leg.speed += (leg.gear === 'LO' ? CAR.accelLo : CAR.accelHi) * dt;
+      /* wheelspin: bad surfaces waste throttle */
+      leg.speed += (leg.gear === 'LO' ? CAR.accelLo : CAR.accelHi) * (0.55 + 0.45 * grip) * dt;
     } else if (k.ArrowDown || k.KeyS) {
       /* brake to a stop; keep holding to back up (missed the pumps?) */
       leg.speed += (leg.speed > 0 ? BRAKE * grip : -2400) * dt;
@@ -1564,12 +1583,14 @@ function renderDrive(t, dt) {
   const night = dark > 0.5;
   const fogWeather = leg.weather === 'fog';
   const drawDist = fogWeather ? 110 : night ? 150 : DRAW_DIST;
-  const fogColor = night ? '#0a1220' : fogWeather ? '#c4c6c0' : leg.weather === 'rain' ? '#8d9aa4' : '#c9d8e2';
-  const fogDensity = fogWeather ? 8 : night ? 5 : leg.weather === 'rain' ? 4 : 2.2;
+  const wet = leg.weather === 'rain' || leg.weather === 'sleet';
+  const fogColor = night ? '#0a1220' : fogWeather ? '#c4c6c0' : wet ? '#8d9aa4' : '#c9d8e2';
+  const fogDensity = fogWeather ? 8 : night ? 5 : wet ? 4 : 2.2;
 
   /* --- sky --- */
   let [skyTop, skyBot] = skyAt(hour);
   if (leg.weather === 'rain' && !night) { skyTop = '#5b6770'; skyBot = '#8d9aa4'; }
+  if (leg.weather === 'sleet' && !night) { skyTop = '#616d78'; skyBot = '#98a4ac'; }
   if (fogWeather && !night) { skyTop = '#a8aca6'; skyBot = '#c4c6c0'; }
   const grad = g.createLinearGradient(0, 0, 0, H * 0.6);
   grad.addColorStop(0, skyTop); grad.addColorStop(1, skyBot);
@@ -1711,19 +1732,22 @@ function renderDrive(t, dt) {
     }
   }
 
-  /* --- weather particles --- */
-  if (leg.weather === 'rain') {
+  /* --- weather particles (sleet gets both streaks and flakes) --- */
+  if (leg.weather === 'rain' || leg.weather === 'sleet') {
     g.strokeStyle = 'rgba(190,208,222,0.5)'; g.lineWidth = 1.5;
     g.beginPath();
-    for (let i = 0; i < 70; i++) {
+    const streaks = leg.weather === 'rain' ? 70 : 40;
+    for (let i = 0; i < streaks; i++) {
       const rx = Math.random() * W, ry = Math.random() * H;
       g.moveTo(rx, ry); g.lineTo(rx - 3, ry + 14);
     }
     g.stroke();
-  } else if (leg.weather === 'snow') {
+  }
+  if (leg.weather === 'snow' || leg.weather === 'sleet') {
     if (!leg.flakes) {
       leg.flakes = [];
-      for (let i = 0; i < 90; i++) leg.flakes.push([Math.random() * W, Math.random() * H, rand(0.6, 1.8)]);
+      const nFlakes = leg.weather === 'snow' ? 90 : 45;
+      for (let i = 0; i < nFlakes; i++) leg.flakes.push([Math.random() * W, Math.random() * H, rand(0.6, 1.8)]);
     }
     g.fillStyle = 'rgba(240,244,248,0.85)';
     for (const f of leg.flakes) {
@@ -1844,7 +1868,7 @@ function updateHud() {
   hud.day.textContent = 'DAY ' + (Math.floor(race.clock / 86400) + 1);
   const milesLeft = Math.max(0, Math.ceil((leg.finishZ - leg.position) / UNITS_PER_MILE));
   hud.next.textContent = `${CITIES[leg.to].name.toUpperCase()} ${milesLeft} MI`;
-  const WLBL = { clear: 'CLEAR', rain: 'RAIN', snow: 'SNOW', fog: 'FOG' };
+  const WLBL = { clear: 'CLEAR', rain: 'RAIN', snow: 'SNOW', sleet: 'SLEET', fog: 'FOG' };
   hud.weather.textContent = `${leg.region.label.toUpperCase()} · ${WLBL[leg.weather]}`;
   hud.elapsed.textContent = fmtDuration(race.clock - race.startClock);
   const progress = clamp(leg.position / leg.finishZ, 0, 1);
