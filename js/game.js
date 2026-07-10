@@ -1197,8 +1197,25 @@ const LANDMARK_DRAWERS = {
 };
 const LANDMARK_CACHE = {};
 function getLandmark(kind) {
+  if (PHOTO_SPRITES[kind]) return PHOTO_SPRITES[kind];   // photo-real, when baked
   if (!LANDMARK_CACHE[kind] && LANDMARK_DRAWERS[kind]) LANDMARK_CACHE[kind] = LANDMARK_DRAWERS[kind]();
   return LANDMARK_CACHE[kind];
+}
+
+/* Photo-real landmark sprites from js/photos.js (data URIs, decoded once) */
+const PHOTO_SPRITES = {};
+function buildPhotoSprites() {
+  if (typeof REAL_PHOTOS === 'undefined') return;
+  for (const kind in REAL_PHOTOS) {
+    const def = REAL_PHOTOS[kind];
+    const img = new Image();
+    img.onload = () => {
+      const c = mkCanvas(img.width, img.height);
+      c.getContext('2d').drawImage(img, 0, 0);
+      PHOTO_SPRITES[kind] = { c, worldW: def.worldW };
+    };
+    img.src = def.uri;
+  }
 }
 
 function drawStation() {
@@ -2536,7 +2553,7 @@ function beginLeg(n) {
   }
 
   /* --- potholes & road debris (never inside service zones) --- */
-  const hazardCount = Math.round(effMiles / 4);
+  const hazardCount = Math.round(effMiles / 12);   // sparse — a surprise, not a slalom
   let hTries = 0;
   while (leg.hazards.length < hazardCount && hTries++ < hazardCount * 30) {
     const at = randInt(220, finishSegs - 60);
@@ -3442,6 +3459,7 @@ window.addEventListener('DOMContentLoaded', () => {
   cvs.gctx = cvs.game.getContext('2d');
   cvs.mctx = cvs.map.getContext('2d');
   buildSprites();
+  buildPhotoSprites();
   bindHud();
   bindInput();
   buildTitle();

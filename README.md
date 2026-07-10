@@ -52,12 +52,14 @@ towns at their true mileposts.
 | The High Roller | Denver → Las Vegas, I-70 · I-15 | ~750 | ~90 min — over the 11,000-ft Eisenhower summit |
 | The Flight Catcher | Colorado Springs → Denver Intl Airport, I-25 | ~90 | ~11 min — the Front Range commute |
 
-The Flight Catcher is the most detailed drive: Pulpit Rock and Garden of the
-Gods leaving the Springs, the Monument Hill summit, Palmer Lake and its
-hillside star, the Castle Rock butte and outlet mall, Blucifer rearing on
-Peña Boulevard — and the real **I-25 / E-470 split**, where E-470 East to the
-airport is a genuine left exit. Miss it and you're headed for Denver on
-I-225, and finding a turnaround costs 12 minutes.
+The Flight Catcher is the most detailed drive: Pulpit Rock and a
+**photo-real Garden of the Gods with Pikes Peak behind it** (a CC0
+photograph, sky-cut so the game's weather shows through) leaving the
+Springs, the Monument Hill summit, Palmer Lake and its hillside star, the
+Castle Rock butte and outlet mall, Blucifer rearing on Peña Boulevard — and
+the real **I-25 / E-470 split**, where E-470 East to the airport is a
+genuine left exit. Miss it and you're headed for Denver on I-225, and
+finding a turnaround costs 12 minutes.
 | The Yankee Clipper | New York → Boston, I-95 N | ~215 | ~25 min |
 | The Lone Star Shot | Dallas → Houston, I-45 S | ~240 | ~28 min |
 
@@ -185,7 +187,12 @@ Real-route data in `js/routes.js` is derived from:
   exits, bridges, waterways and gas stations via the
   [Overpass API](https://overpass-api.de/).
 - **[Open-Meteo](https://open-meteo.com/)** elevation API
-  (Copernicus DEM GLO-90, © European Union).
+  (Copernicus DEM GLO-90, © European Union), with
+  [OpenTopoData](https://www.opentopodata.org/) (SRTM 90m) as fallback.
+- Garden of the Gods photo sprite: Wikimedia Commons
+  [Cosprings.jpg](https://commons.wikimedia.org/wiki/File:Cosprings.jpg)
+  (CC0 public-domain dedication), sky removed and baked as a data URI
+  (`js/photos.js`, pipeline in `tools/process-photo.mjs`).
 
 Station and place names appear as factual map data. Re-bake with
 `node tools/bake-routes.mjs` (needs internet).
