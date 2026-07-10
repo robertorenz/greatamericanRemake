@@ -169,7 +169,20 @@ function mkCanvas(w, h) {
   c.width = w; c.height = h;
   return c;
 }
+/* High-density canvas: same logical coordinates, s× the pixels.
+   The renderer sizes sprites by aspect ratio, so world size is unchanged —
+   the art just stays crisp when you drive right up to it. */
+function mkCanvasHD(w, h, s = 2.5) {
+  const c = mkCanvas(Math.round(w * s), Math.round(h * s));
+  c.getContext('2d').scale(s, s);
+  return c;
+}
 function px(ctx, x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); }
+function vgrad(g, y0, y1, c0, c1) {
+  const gr = g.createLinearGradient(0, y0, 0, y1);
+  gr.addColorStop(0, c0); gr.addColorStop(1, c1);
+  return gr;
+}
 
 function shadeHex(hex, f) {
   const n = parseInt(hex.slice(1), 16);
@@ -590,7 +603,7 @@ function drawRealExitSign(ref, dest, bottom) {
 
 /* River / water crossing name sign */
 function drawRiverSign(name) {
-  const c = mkCanvas(340, 150), g = c.getContext('2d');
+  const c = mkCanvasHD(340, 150, 2), g = c.getContext('2d');
   px(g, 62, 74, 10, 76, '#8a8f96'); px(g, 268, 74, 10, 76, '#8a8f96');
   px(g, 8, 8, 324, 66, '#12633f');
   g.strokeStyle = '#f2f0e8'; g.lineWidth = 4; g.strokeRect(12, 12, 316, 58);
@@ -603,7 +616,7 @@ function drawRiverSign(name) {
 /* Concrete overpass carrying a side road across the interstate.
    Center-bottom is transparent — the player drives through the gap. */
 function drawOverpass() {
-  const c = mkCanvas(760, 260), g = c.getContext('2d');
+  const c = mkCanvasHD(760, 260, 2), g = c.getContext('2d');
   px(g, 0, 6, 760, 14, '#7d7970');                    // guardrail band
   for (let x = 6; x < 760; x += 26) px(g, x, 2, 4, 18, '#8d897e');
   px(g, 0, 20, 760, 34, '#a09a8b');                   // deck
@@ -619,7 +632,7 @@ function drawOverpass() {
 
 /* Small-town water tower with the town's name on the tank */
 function drawWaterTower(name) {
-  const c = mkCanvas(300, 330), g = c.getContext('2d');
+  const c = mkCanvasHD(300, 330, 2), g = c.getContext('2d');
   g.strokeStyle = '#7a8088'; g.lineWidth = 7;
   g.beginPath(); g.moveTo(96, 128); g.lineTo(66, 330); g.stroke();     // legs
   g.beginPath(); g.moveTo(204, 128); g.lineTo(234, 330); g.stroke();
@@ -667,7 +680,7 @@ function drawUrbanBlock(v) {
 
 /* Summit marker: real local maximum of the elevation profile */
 function drawSummitSign(name, ft) {
-  const c = mkCanvas(340, 220), g = c.getContext('2d');
+  const c = mkCanvasHD(340, 220, 2), g = c.getContext('2d');
   px(g, 60, 128, 11, 92, '#8a8f96'); px(g, 269, 128, 11, 92, '#8a8f96');
   px(g, 8, 8, 324, 120, '#12633f');
   g.strokeStyle = '#f2f0e8'; g.lineWidth = 4; g.strokeRect(12, 12, 316, 112);
@@ -713,7 +726,7 @@ function drawStationBoard(name) {
 
 /* Rock cut / mountainside wall flanking real climbs */
 function drawRockWall(pal, v) {
-  const c = mkCanvas(640, 300), g = c.getContext('2d');
+  const c = mkCanvasHD(640, 300, 2), g = c.getContext('2d');
   const top = i => 30 + 46 * Math.abs(Math.sin(i * 2.7 + v * 5)) + 24 * Math.abs(Math.sin(i * 6.1 + v * 3));
   g.fillStyle = pal[0];
   g.beginPath(); g.moveTo(0, 300);
@@ -737,7 +750,7 @@ function drawRockWall(pal, v) {
 
 /* Big distant peak seen from the pass — the valley side view */
 function drawPeak(snow, pal) {
-  const c = mkCanvas(720, 330), g = c.getContext('2d');
+  const c = mkCanvasHD(720, 330, 2), g = c.getContext('2d');
   const m = (cx, w, h, col) => {
     g.fillStyle = col;
     g.beginPath(); g.moveTo(cx - w / 2, 330);
@@ -759,7 +772,7 @@ function drawPeak(snow, pal) {
 
 /* Freeway-split sign: two panels, arrows, LEFT EXIT plaque on the keeper */
 function drawForkSign(keepText, missText, keep) {
-  const c = mkCanvas(560, 310), g = c.getContext('2d');
+  const c = mkCanvasHD(560, 310, 2), g = c.getContext('2d');
   px(g, 84, 210, 12, 100, '#8a8f96'); px(g, 464, 210, 12, 100, '#8a8f96');
   const arrow = (cx, cy, rot) => {
     g.save(); g.translate(cx, cy); g.rotate(rot);
@@ -790,7 +803,7 @@ function drawForkSign(keepText, missText, keep) {
 /* Green steel through-truss portal — the Interstate Bridge look.
    Drive-through: the center is transparent, like the overpass. */
 function drawTruss() {
-  const c = mkCanvas(760, 300), g = c.getContext('2d');
+  const c = mkCanvasHD(760, 300, 2), g = c.getContext('2d');
   const green = '#3f6a52', dark = '#33573f';
   px(g, 0, 24, 760, 16, green);                       // top chord
   px(g, 208, 24, 26, 276, green);                     // legs
@@ -808,7 +821,7 @@ function drawTruss() {
 
 /* Suspension tower with draped cables — the Bay Bridge western span */
 function drawSuspTower() {
-  const c = mkCanvas(760, 340), g = c.getContext('2d');
+  const c = mkCanvasHD(760, 340, 2), g = c.getContext('2d');
   const steel = '#6d7480', dark = '#575d68';
   const leg = x => { px(g, x, 20, 30, 320, steel); px(g, x + 22, 20, 8, 320, dark); };
   leg(228); leg(502);
@@ -830,7 +843,7 @@ function drawSuspTower() {
 /* ---------- Recognizable landmarks, placed at real mileposts ---------- */
 const LANDMARK_DRAWERS = {
   dome() {                                            // Tacoma Dome
-    const c = mkCanvas(420, 240), g = c.getContext('2d');
+    const c = mkCanvasHD(420, 240), g = c.getContext('2d');
     g.fillStyle = '#7a5c40';
     g.beginPath(); g.arc(210, 218, 178, Math.PI, 0); g.fill();
     g.strokeStyle = '#5f4630'; g.lineWidth = 4;       // wood ribs
@@ -845,7 +858,7 @@ const LANDMARK_DRAWERS = {
     return { c, worldW: 5200 };
   },
   capitol() {                                         // WA State Capitol dome
-    const c = mkCanvas(320, 300), g = c.getContext('2d');
+    const c = mkCanvasHD(320, 300), g = c.getContext('2d');
     px(g, 30, 210, 260, 90, '#cfc9b8');               // sandstone block
     g.fillStyle = '#3a4450';
     for (let x = 52; x < 270; x += 34) px(g, x, 232, 16, 46, '#3a4450');
@@ -859,7 +872,7 @@ const LANDMARK_DRAWERS = {
     return { c, worldW: 4800 };
   },
   thermometer() {                                     // Baker's 134-ft thermometer
-    const c = mkCanvas(180, 340), g = c.getContext('2d');
+    const c = mkCanvasHD(180, 340, 3), g = c.getContext('2d');
     px(g, 66, 10, 48, 300, '#e8e6de');                // white column
     g.strokeStyle = '#b8b4a8'; g.lineWidth = 3; g.strokeRect(66, 10, 48, 300);
     for (let y = 26; y < 290; y += 34)                // red digital blocks
@@ -869,7 +882,7 @@ const LANDMARK_DRAWERS = {
     return { c, worldW: 1500 };
   },
   solar() {                                           // Ivanpah heliostat towers
-    const c = mkCanvas(560, 260), g = c.getContext('2d');
+    const c = mkCanvasHD(560, 260), g = c.getContext('2d');
     const tower = x => {
       px(g, x, 60, 14, 160, '#c9cdd2');
       g.fillStyle = '#fff4c8';                        // glowing receiver
@@ -885,7 +898,7 @@ const LANDMARK_DRAWERS = {
     return { c, worldW: 14000 };
   },
   casino() {                                          // Primm: hotel + coaster
-    const c = mkCanvas(560, 260), g = c.getContext('2d');
+    const c = mkCanvasHD(560, 260), g = c.getContext('2d');
     px(g, 40, 90, 220, 170, '#c8b690');               // hotel slab
     px(g, 40, 90, 220, 16, '#a4402e');
     g.fillStyle = '#4c5668';
@@ -900,111 +913,228 @@ const LANDMARK_DRAWERS = {
     return { c, worldW: 9000 };
   },
   gardengods() {                                      // red sandstone fins, Pikes Peak behind
-    const c = mkCanvas(560, 300), g = c.getContext('2d');
-    g.fillStyle = '#8d97a2';                          // Pikes Peak
-    g.beginPath(); g.moveTo(60, 300); g.lineTo(270, 60); g.lineTo(480, 300); g.closePath(); g.fill();
-    g.fillStyle = '#eef1f4';
-    g.beginPath(); g.moveTo(230, 106); g.lineTo(270, 60); g.lineTo(312, 106);
-    g.lineTo(292, 128); g.lineTo(268, 108); g.lineTo(248, 130); g.closePath(); g.fill();
-    const fin = (x, w, h, lean) => {                  // slanted red fins
-      g.fillStyle = '#b5573a';
-      g.beginPath(); g.moveTo(x, 300); g.lineTo(x + lean, 300 - h);
-      g.lineTo(x + lean + w * 0.4, 300 - h + 14); g.lineTo(x + w, 300); g.closePath(); g.fill();
-      g.fillStyle = '#9a4830';
-      g.beginPath(); g.moveTo(x + w * 0.55, 300); g.lineTo(x + lean + w * 0.4, 300 - h + 14);
+    const c = mkCanvasHD(560, 300), g = c.getContext('2d');
+    /* Pikes Peak, hazed with distance */
+    g.fillStyle = vgrad(g, 60, 300, '#9aa6b2', '#7e8a96');
+    g.beginPath(); g.moveTo(40, 300); g.lineTo(180, 148); g.lineTo(270, 60);
+    g.lineTo(352, 138); g.lineTo(500, 300); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(60,72,86,0.35)';              // shaded east face
+    g.beginPath(); g.moveTo(270, 60); g.lineTo(352, 138); g.lineTo(500, 300);
+    g.lineTo(330, 300); g.lineTo(288, 150); g.closePath(); g.fill();
+    g.fillStyle = '#f2f5f8';                          // ragged snowfield
+    g.beginPath(); g.moveTo(224, 112); g.lineTo(248, 84); g.lineTo(270, 60);
+    g.lineTo(296, 88); g.lineTo(318, 114); g.lineTo(300, 122); g.lineTo(288, 104);
+    g.lineTo(276, 126); g.lineTo(262, 102); g.lineTo(250, 128); g.lineTo(238, 108);
+    g.closePath(); g.fill();
+    /* red sandstone fins: sunlit face, shadow face, rim light, strata */
+    const fin = (x, w, h, lean) => {
+      const topX = x + lean, topY = 300 - h;
+      g.fillStyle = vgrad(g, topY, 300, '#cd6a45', '#a94e32');
+      g.beginPath(); g.moveTo(x, 300); g.lineTo(topX, topY);
+      g.lineTo(topX + w * 0.4, topY + 14); g.lineTo(x + w, 300); g.closePath(); g.fill();
+      g.fillStyle = vgrad(g, topY, 300, '#96432b', '#7c3722');
+      g.beginPath(); g.moveTo(x + w * 0.55, 300); g.lineTo(topX + w * 0.4, topY + 14);
       g.lineTo(x + w, 300); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(240,214,190,0.6)'; g.lineWidth = 2.2;   // rim light
+      g.beginPath(); g.moveTo(x + 4, 296); g.lineTo(topX, topY + 2); g.stroke();
+      g.strokeStyle = 'rgba(122,56,36,0.5)'; g.lineWidth = 1.6;     // strata
+      for (let t = 0.25; t < 1; t += 0.22) {
+        g.beginPath();
+        g.moveTo(x + (topX - x) * t + 4, 300 - h * t);
+        g.lineTo(x + w * 0.5 + (topX + w * 0.4 - x - w * 0.5) * t, 300 - (h - 14) * t);
+        g.stroke();
+      }
     };
     fin(60, 90, 190, 24); fin(200, 110, 230, 30); fin(360, 84, 170, 20); fin(470, 70, 120, 14);
+    g.fillStyle = '#5c6e48';                          // scrub at the bases
+    for (let x = 50; x < 550; x += 26) {
+      const r = 5 + (x * 7 % 6);
+      g.beginPath(); g.arc(x, 297, r, Math.PI, 0); g.fill();
+    }
     return { c, worldW: 15000 };
   },
   pulpitrock() {                                      // flat-topped sandstone bluff
-    const c = mkCanvas(420, 240), g = c.getContext('2d');
-    g.fillStyle = '#8a9a62';                          // scrub hill base
+    const c = mkCanvasHD(420, 240), g = c.getContext('2d');
+    g.fillStyle = vgrad(g, 130, 240, '#93a469', '#7c8d56');  // scrub hill
     g.beginPath(); g.moveTo(0, 240); g.quadraticCurveTo(210, 130, 420, 240); g.fill();
-    g.fillStyle = '#d3c39c';                          // bluff body
+    g.fillStyle = vgrad(g, 58, 170, '#e0d0a8', '#c6b489');   // bluff body
     g.beginPath(); g.moveTo(120, 168); g.lineTo(140, 66); g.lineTo(290, 66); g.lineTo(316, 168);
     g.closePath(); g.fill();
-    px(g, 128, 58, 172, 14, '#e0d2ae');               // pale caprock
-    g.strokeStyle = '#b0a078'; g.lineWidth = 3;       // erosion gullies
-    for (const gx of [168, 204, 240, 272]) {
-      g.beginPath(); g.moveTo(gx, 76); g.lineTo(gx - 8, 166); g.stroke();
+    g.fillStyle = 'rgba(120,100,66,0.35)';            // shaded right face
+    g.beginPath(); g.moveTo(250, 66); g.lineTo(290, 66); g.lineTo(316, 168);
+    g.lineTo(268, 168); g.closePath(); g.fill();
+    g.fillStyle = vgrad(g, 52, 74, '#efe3c2', '#ddcda6');    // pale caprock
+    g.beginPath(); g.moveTo(124, 74); g.lineTo(128, 56); g.lineTo(300, 56); g.lineTo(306, 74);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(146,124,88,0.75)'; g.lineWidth = 2; // strata bands
+    for (const sy of [92, 112, 132, 150]) {
+      g.beginPath(); g.moveTo(126 + (168 - sy) * 0.12, sy); g.lineTo(310 - (168 - sy) * 0.14, sy); g.stroke();
+    }
+    for (const gx of [168, 204, 240, 272]) {          // erosion gullies, tapered
+      g.fillStyle = 'rgba(122,102,70,0.55)';
+      g.beginPath(); g.moveTo(gx, 76); g.lineTo(gx - 10, 166); g.lineTo(gx - 4, 166);
+      g.lineTo(gx + 3, 76); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#66763f';                          // junipers on the slope
+    for (let x = 30; x < 400; x += 22) {
+      const yy = 240 - 38 * Math.sin(Math.PI * x / 420) + (x % 3) * 4;
+      g.beginPath(); g.arc(x, yy, 4 + (x * 5 % 4), Math.PI, 0); g.fill();
     }
     return { c, worldW: 7000 };
   },
   palmerlake() {                                      // the lake + hillside star
-    const c = mkCanvas(480, 280), g = c.getContext('2d');
-    g.fillStyle = '#4e6a52';                          // wooded hill
+    const c = mkCanvasHD(480, 280), g = c.getContext('2d');
+    g.fillStyle = vgrad(g, 60, 280, '#5b7a5e', '#40573f');   // far wooded hill
     g.beginPath(); g.moveTo(0, 280); g.lineTo(150, 60); g.lineTo(340, 280); g.closePath(); g.fill();
-    g.strokeStyle = '#f2f0e8'; g.lineWidth = 5;       // the 500-ft hillside star
-    const sx = 152, sy = 128, R = 34;
-    g.beginPath();
-    for (let k = 0; k <= 10; k++) {
-      const r = k % 2 ? R * 0.42 : R, a = -Math.PI / 2 + k * Math.PI / 5;
-      const px2 = sx + Math.cos(a) * r, py2 = sy + Math.sin(a) * r;
-      k ? g.lineTo(px2, py2) : g.moveTo(px2, py2);
+    g.fillStyle = 'rgba(24,36,26,0.35)';              // shaded flank
+    g.beginPath(); g.moveTo(150, 60); g.lineTo(340, 280); g.lineTo(210, 280); g.closePath(); g.fill();
+    g.fillStyle = '#33482f';                          // tree texture
+    for (let i = 0; i < 90; i++) {
+      const t = i / 90, x = 20 + t * 300, peakY = 280 - 200 * Math.sin(Math.PI * Math.min(x, 300) / 340);
+      const y = peakY + ((i * 37) % Math.max(12, (280 - peakY) * 0.8));
+      g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x + 3.5, y); g.lineTo(x + 7, y + 8); g.closePath(); g.fill();
     }
-    g.stroke();
-    g.fillStyle = '#4a7a94';                          // the lake
-    g.beginPath(); g.ellipse(330, 252, 140, 26, 0, 0, 7); g.fill();
-    g.fillStyle = '#3d6880';
-    g.beginPath(); g.ellipse(330, 258, 120, 16, 0, 0, 7); g.fill();
+    const sx = 152, sy = 126, R = 36;                 // the 500-ft hillside star
+    g.strokeStyle = 'rgba(250,250,240,0.35)'; g.lineWidth = 9;   // glow
+    const star = () => {
+      g.beginPath();
+      for (let k = 0; k <= 10; k++) {
+        const r = k % 2 ? R * 0.42 : R, a = -Math.PI / 2 + k * Math.PI / 5;
+        const px2 = sx + Math.cos(a) * r, py2 = sy + Math.sin(a) * r;
+        k ? g.lineTo(px2, py2) : g.moveTo(px2, py2);
+      }
+      g.closePath(); g.stroke();
+    };
+    star();
+    g.strokeStyle = '#f6f4ea'; g.lineWidth = 4; star();
+    g.fillStyle = vgrad(g, 226, 278, '#5b8cab', '#33566e');  // the lake
+    g.beginPath(); g.ellipse(330, 252, 142, 27, 0, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(235,244,248,0.5)'; g.lineWidth = 1.6;  // ripples
+    for (const [rx, ry] of [[70, 246], [110, 256], [40, 260], [90, 266]]) {
+      g.beginPath(); g.moveTo(330 - rx, ry); g.lineTo(330 - rx + 34, ry); g.stroke();
+      g.beginPath(); g.moveTo(330 + rx - 34, ry + 3); g.lineTo(330 + rx, ry + 3); g.stroke();
+    }
+    px(g, 356, 236, 44, 5, '#7a5c40');                // little dock
+    px(g, 366, 241, 5, 12, '#6a4e36'); px(g, 388, 241, 5, 12, '#6a4e36');
     return { c, worldW: 11000 };
   },
   castlebutte() {                                     // the Castle Rock itself
-    const c = mkCanvas(380, 260), g = c.getContext('2d');
-    g.fillStyle = '#96865e';                          // conical base
+    const c = mkCanvasHD(380, 260), g = c.getContext('2d');
+    g.fillStyle = vgrad(g, 96, 260, '#a3925f', '#82734a');   // talus cone
     g.beginPath(); g.moveTo(10, 260); g.lineTo(190, 96); g.lineTo(370, 260); g.closePath(); g.fill();
-    g.fillStyle = '#b3a175';                          // castle caprock
-    g.beginPath(); g.moveTo(126, 118); g.lineTo(134, 42); g.lineTo(250, 42); g.lineTo(258, 118);
+    g.fillStyle = 'rgba(70,58,34,0.3)';               // cone shade
+    g.beginPath(); g.moveTo(190, 96); g.lineTo(370, 260); g.lineTo(226, 260); g.closePath(); g.fill();
+    g.fillStyle = vgrad(g, 34, 122, '#cdbb8c', '#ab9868');   // castle caprock
+    g.beginPath(); g.moveTo(124, 120); g.lineTo(133, 42); g.lineTo(251, 42); g.lineTo(260, 120);
     g.closePath(); g.fill();
-    px(g, 126, 34, 132, 12, '#c4b284');
-    g.fillStyle = '#8d7c54';                          // shaded face
-    g.beginPath(); g.moveTo(196, 118); g.lineTo(202, 46); g.lineTo(250, 42); g.lineTo(258, 118);
+    g.fillStyle = vgrad(g, 28, 48, '#dccb9a', '#c3b184');    // cap rim
+    g.beginPath(); g.moveTo(122, 46); g.lineTo(126, 30); g.lineTo(258, 30); g.lineTo(262, 46);
     g.closePath(); g.fill();
+    g.fillStyle = 'rgba(88,72,42,0.45)';              // shaded face
+    g.beginPath(); g.moveTo(196, 120); g.lineTo(202, 44); g.lineTo(251, 42); g.lineTo(260, 120);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(110,92,56,0.55)'; g.lineWidth = 2; // vertical fluting
+    for (let fx = 140; fx < 254; fx += 13) {
+      g.beginPath(); g.moveTo(fx, 48); g.lineTo(fx - 2, 116); g.stroke();
+    }
+    g.fillStyle = '#6d7a44';                          // scrub on the skirt
+    for (let x = 26; x < 360; x += 24) {
+      const yy = 258 - Math.max(0, 120 - Math.abs(x - 190)) * 0.5;
+      g.beginPath(); g.arc(x, yy, 4.5 + (x * 3 % 4), Math.PI, 0); g.fill();
+    }
     return { c, worldW: 6500 };
   },
   outlets() {                                         // outlet mall + big sign
-    const c = mkCanvas(560, 220), g = c.getContext('2d');
-    px(g, 20, 96, 520, 110, '#c8bda4');               // long retail strip
-    px(g, 20, 96, 520, 16, '#8a4436');
-    g.fillStyle = '#4c5668';
-    for (let x = 44; x < 520; x += 64) px(g, x, 140, 40, 52, '#4c5668');
-    for (let x = 44; x < 520; x += 64) px(g, x + 6, 120, 28, 12, '#f2ead6');
-    px(g, 460, 10, 16, 86, '#8a8f96');                // pylon sign
-    px(g, 400, 8, 136, 46, '#a4402e');
+    const c = mkCanvasHD(560, 220), g = c.getContext('2d');
+    g.fillStyle = vgrad(g, 96, 206, '#d5c9ae', '#b6a98c');   // long retail strip
+    g.fillRect(20, 96, 520, 110);
+    g.fillStyle = vgrad(g, 90, 116, '#9a5040', '#7e4033');   // roof band
+    g.fillRect(20, 92, 520, 22);
+    for (let x = 44; x < 520; x += 64) {              // storefront bays
+      g.fillStyle = vgrad(g, 140, 192, '#5d6a7e', '#39434f');
+      g.fillRect(x, 140, 40, 52);
+      g.fillStyle = 'rgba(228,238,246,0.35)';         // glass glint
+      g.beginPath(); g.moveTo(x + 4, 192); g.lineTo(x + 18, 140); g.lineTo(x + 27, 140);
+      g.lineTo(x + 13, 192); g.closePath(); g.fill();
+      px(g, x - 4, 132, 48, 7, '#8a4436');            // awning
+      px(g, x + 6, 118, 28, 11, '#f2ead6');           // shop sign
+      px(g, x + 9, 121, 22, 2, '#8a8478');
+      px(g, x + 9, 125, 15, 2, '#a8a294');
+    }
+    g.fillStyle = vgrad(g, 10, 96, '#9aa0a8', '#7e848c');    // pylon
+    g.fillRect(460, 10, 16, 86);
+    g.fillStyle = vgrad(g, 8, 54, '#b64c36', '#93392a');     // sign face
+    g.fillRect(400, 8, 136, 46);
+    g.strokeStyle = '#f2f0e8'; g.lineWidth = 3; g.strokeRect(403, 11, 130, 40);
     g.fillStyle = '#f2f0e8'; g.textAlign = 'center';
     g.font = 'bold 26px Impact, "Arial Narrow", sans-serif';
     g.fillText('OUTLETS', 468, 40);
-    g.fillStyle = '#3c4450';                          // parked cars
-    for (let x = 40; x < 520; x += 34) px(g, x, 208, 22, 9, '#3c4450');
+    for (let x = 40; x < 520; x += 34) {              // parked cars, varied
+      g.fillStyle = ['#3c4450', '#6a4438', '#46586a', '#7c7f83'][Math.floor(x / 34) % 4];
+      g.beginPath(); g.roundRect(x, 206, 24, 10, 3); g.fill();
+      px(g, x + 4, 203, 14, 5, 'rgba(20,26,32,0.8)');
+    }
+    for (let x = 90; x < 520; x += 130) {             // lot light poles
+      px(g, x, 158, 3, 50, '#8a8f96'); px(g, x - 7, 154, 17, 4, '#8a8f96');
+    }
     return { c, worldW: 9500 };
   },
   bluemustang() {                                     // Blucifer, red eyes and all
-    const c = mkCanvas(240, 300), g = c.getContext('2d');
-    px(g, 60, 262, 130, 38, '#9aa2aa');               // pedestal
-    g.fillStyle = '#2547a8';
-    g.beginPath();                                    // rearing body
+    const c = mkCanvasHD(240, 300, 3), g = c.getContext('2d');
+    g.fillStyle = vgrad(g, 258, 300, '#a8b0b8', '#7e858c');  // pedestal
+    g.beginPath(); g.roundRect(58, 260, 134, 40, 4); g.fill();
+    px(g, 66, 274, 118, 14, '#98a0a8');
+    /* far-side legs, darker */
+    g.fillStyle = '#1c3684';
+    g.beginPath(); g.moveTo(108, 250); g.lineTo(104, 190); g.lineTo(116, 186);
+    g.lineTo(120, 250); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(168, 148); g.lineTo(188, 128); g.lineTo(196, 138);
+    g.lineTo(176, 158); g.closePath(); g.fill();
+    /* body — smooth bezier silhouette, gradient hide */
+    const hide = g.createLinearGradient(80, 40, 210, 260);
+    hide.addColorStop(0, '#3d63d6'); hide.addColorStop(0.5, '#2547a8'); hide.addColorStop(1, '#1a3078');
+    g.fillStyle = hide;
+    g.beginPath();
     g.moveTo(96, 262);                                // hind hoof
-    g.lineTo(88, 200); g.lineTo(102, 158);            // haunch
-    g.lineTo(94, 118);                                // back
-    g.lineTo(118, 78); g.lineTo(138, 44);             // neck up
-    g.lineTo(172, 30); g.lineTo(178, 44);             // muzzle
-    g.lineTo(156, 62); g.lineTo(158, 92);             // throat / chest
-    g.lineTo(178, 130); g.lineTo(196, 118);           // raised foreleg
-    g.lineTo(204, 132); g.lineTo(172, 160);
-    g.lineTo(160, 210); g.lineTo(148, 262);           // belly to hind leg
+    g.bezierCurveTo(88, 226, 86, 206, 92, 178);       // gaskin
+    g.bezierCurveTo(84, 156, 86, 132, 96, 116);       // croup
+    g.bezierCurveTo(104, 96, 114, 84, 126, 66);       // back to withers
+    g.bezierCurveTo(134, 52, 142, 42, 154, 34);       // crest
+    g.bezierCurveTo(162, 28, 172, 26, 178, 32);       // poll
+    g.bezierCurveTo(182, 38, 178, 44, 170, 50);       // muzzle
+    g.bezierCurveTo(162, 58, 158, 66, 158, 78);       // throat
+    g.bezierCurveTo(158, 92, 164, 104, 174, 116);     // chest
+    g.bezierCurveTo(184, 124, 192, 120, 198, 114);    // raised foreleg out
+    g.lineTo(208, 126);
+    g.bezierCurveTo(196, 140, 182, 150, 172, 158);    // foreleg folds back
+    g.bezierCurveTo(166, 182, 162, 216, 152, 262);    // belly line down
     g.closePath(); g.fill();
-    g.fillStyle = '#1b3480';                          // mane + tail
-    g.beginPath(); g.moveTo(118, 78); g.lineTo(96, 52); g.lineTo(132, 40); g.lineTo(138, 44); g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(88, 200); g.lineTo(56, 236); g.lineTo(70, 244); g.lineTo(96, 220); g.closePath(); g.fill();
-    g.fillStyle = '#e8302c';                          // those eyes
-    g.beginPath(); g.arc(164, 40, 4, 0, 7); g.fill();
-    g.fillStyle = 'rgba(232,48,44,0.4)';
-    g.beginPath(); g.arc(164, 40, 8, 0, 7); g.fill();
+    /* muscle highlight along neck and haunch */
+    g.strokeStyle = 'rgba(120,160,255,0.55)'; g.lineWidth = 4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(130, 70); g.bezierCurveTo(140, 54, 150, 44, 162, 36); g.stroke();
+    g.beginPath(); g.moveTo(98, 168); g.bezierCurveTo(92, 148, 94, 132, 102, 120); g.stroke();
+    g.lineCap = 'butt';
+    /* mane and tail, deep navy with flow */
+    g.fillStyle = '#132a6e';
+    g.beginPath(); g.moveTo(126, 66); g.bezierCurveTo(112, 56, 102, 48, 98, 38);
+    g.bezierCurveTo(114, 36, 132, 34, 150, 34); g.bezierCurveTo(140, 44, 132, 56, 126, 66);
+    g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(90, 186); g.bezierCurveTo(72, 206, 58, 226, 52, 244);
+    g.bezierCurveTo(62, 246, 72, 240, 80, 228); g.bezierCurveTo(86, 214, 90, 200, 96, 190);
+    g.closePath(); g.fill();
+    /* hooves */
+    px(g, 92, 256, 12, 8, '#0f2258'); px(g, 146, 256, 12, 8, '#0f2258');
+    /* the eyes */
+    g.fillStyle = 'rgba(232,48,44,0.35)';
+    g.beginPath(); g.arc(168, 38, 9, 0, 7); g.fill();
+    g.fillStyle = '#ff4a40';
+    g.beginPath(); g.arc(168, 38, 3.6, 0, 7); g.fill();
+    g.fillStyle = '#ffd0c8';
+    g.beginPath(); g.arc(167, 37, 1.3, 0, 7); g.fill();
     return { c, worldW: 2400 };
   },
   windfarm() {                                        // Altamont turbines
-    const c = mkCanvas(520, 300), g = c.getContext('2d');
+    const c = mkCanvasHD(520, 300), g = c.getContext('2d');
     const turbine = (x, y, s) => {
       g.strokeStyle = '#e4e6e2'; g.lineWidth = 6 * s;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 110 * s); g.stroke();
@@ -1066,7 +1196,7 @@ function getCityScape(cityId) {
 }
 
 function drawCityScape(cityId) {
-  const c = mkCanvas(720, 210), g = c.getContext('2d');
+  const c = mkCanvasHD(720, 210, 2), g = c.getContext('2d');
   const GH = 210;
   const B = ['#333c46', '#3d4650', '#46505a'];
   const bldg = (x, w, h, col) => {
