@@ -2350,9 +2350,12 @@ function beginLeg(n) {
       rows.push([destName, n.miles - signMi]);
       const at = Math.round(signMi * segPerMile);
       if (segs[at]) segs[at].sprites.push({ spr: drawDistanceSign(rows), offset: 1.55 });
-      /* the town's water tower, standing off in the fields */
-      const twAt = Math.round((towns[k].mi + 0.3) * segPerMile);
-      if (segs[twAt] && twAt < finishSegs - 200)
+      /* the town's water tower, standing off in the fields — but a real
+         landmark at the same milepost gets the skyline to itself */
+      const twMi = towns[k].mi + 0.3;
+      const lmClose = (n.route.landmarks || []).some(lm => Math.abs(twMi - lm.mi) < 0.9);
+      const twAt = Math.round(twMi * segPerMile);
+      if (!lmClose && segs[twAt] && twAt < finishSegs - 200)
         segs[twAt].sprites.push({ spr: drawWaterTower(towns[k].name), offset: (k % 2 ? 1 : -1) * rand(2.5, 3.2) });
     }
     // periodic reassurance signs between towns: "SEATTLE 120"

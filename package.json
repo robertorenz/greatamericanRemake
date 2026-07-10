@@ -1,0 +1,24 @@
+{
+  "name": "greatamerican",
+  "version": "1.0.0",
+  "description": "A browser remake of the 1985 Activision Commodore 64 classic by Alex DeMeo — plus **Real Routes**: drive genuine US interstates (Portland→Seattle, LA→Las Vegas, SF→LA) rebuilt from real map data, with real curves, grades, exits, bridges, gas stations and landmarks, at 5× real time.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robertorenz/greatamericanRemake.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/robertorenz/greatamericanRemake/issues"
+  },
+  "homepage": "https://github.com/robertorenz/greatamericanRemake#readme",
+  "devDependencies": {
+    "puppeteer-core": "^25.3.0"
+  }
+}

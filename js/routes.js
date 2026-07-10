@@ -740,14 +740,14 @@ const REAL_ROUTES = [
     "mi": 112.4,
     "kind": "capitol",
     "side": -1,
-    "off": 3.6,
+    "off": 5.5,
     "name": "Washington State Capitol"
    },
    {
     "mi": 141.2,
     "kind": "dome",
     "side": 1,
-    "off": 2.6,
+    "off": 4.2,
     "name": "Tacoma Dome"
    }
   ],
@@ -2651,21 +2651,21 @@ const REAL_ROUTES = [
     "mi": 177.3,
     "kind": "thermometer",
     "side": -1,
-    "off": 2.2,
+    "off": 3,
     "name": "World's Tallest Thermometer"
    },
    {
     "mi": 219.5,
     "kind": "solar",
     "side": -1,
-    "off": 5.5,
+    "off": 7,
     "name": "Ivanpah Solar Towers"
    },
    {
     "mi": 226.2,
     "kind": "casino",
     "side": -1,
-    "off": 2.8,
+    "off": 4.5,
     "name": "Primm casino & coaster"
    }
   ],
@@ -5106,21 +5106,21 @@ const REAL_ROUTES = [
     "mi": 48.5,
     "kind": "windfarm",
     "side": -1,
-    "off": 3.5,
+    "off": 5.5,
     "name": "Altamont wind farm"
    },
    {
     "mi": 50.2,
     "kind": "windfarm",
     "side": 1,
-    "off": 4.5,
+    "off": 6.5,
     "name": "Altamont wind farm"
    },
    {
     "mi": 52,
     "kind": "windfarm",
     "side": -1,
-    "off": 5,
+    "off": 7.5,
     "name": "Altamont wind farm"
    }
   ],
@@ -13831,28 +13831,28 @@ const REAL_ROUTES = [
     "mi": 3.4,
     "kind": "gardengods",
     "side": -1,
-    "off": 5.5,
+    "off": 7.5,
     "name": "Garden of the Gods"
    },
    {
     "mi": 4.6,
     "kind": "pulpitrock",
     "side": 1,
-    "off": 3.2,
+    "off": 5.2,
     "name": "Pulpit Rock"
    },
    {
     "mi": 22.6,
     "kind": "palmerlake",
     "side": -1,
-    "off": 4.5,
+    "off": 6.5,
     "name": "Palmer Lake"
    },
    {
     "mi": 39.8,
     "kind": "castlebutte",
     "side": 1,
-    "off": 3.4,
+    "off": 5.5,
     "name": "The Castle Rock"
    },
    {

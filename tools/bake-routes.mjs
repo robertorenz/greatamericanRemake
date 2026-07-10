@@ -31,8 +31,8 @@ const ROUTES = [
     ],
     /* recognizable landmarks at their true mileposts (side: -1 left, +1 right) */
     landmarks: [
-      { mi: 112.4, kind: 'capitol', side: -1, off: 3.6, name: 'Washington State Capitol' },
-      { mi: 141.2, kind: 'dome', side: 1, off: 2.6, name: 'Tacoma Dome' },
+      { mi: 112.4, kind: 'capitol', side: -1, off: 5.5, name: 'Washington State Capitol' },
+      { mi: 141.2, kind: 'dome', side: 1, off: 4.2, name: 'Tacoma Dome' },
     ],
   },
   {
@@ -55,9 +55,9 @@ const ROUTES = [
       ['Jean', 35.7789, -115.3239],
     ],
     landmarks: [
-      { mi: 177.3, kind: 'thermometer', side: -1, off: 2.2, name: 'World\'s Tallest Thermometer' },
-      { mi: 219.5, kind: 'solar', side: -1, off: 5.5, name: 'Ivanpah Solar Towers' },
-      { mi: 226.2, kind: 'casino', side: -1, off: 2.8, name: 'Primm casino & coaster' },
+      { mi: 177.3, kind: 'thermometer', side: -1, off: 3.0, name: 'World\'s Tallest Thermometer' },
+      { mi: 219.5, kind: 'solar', side: -1, off: 7.0, name: 'Ivanpah Solar Towers' },
+      { mi: 226.2, kind: 'casino', side: -1, off: 4.5, name: 'Primm casino & coaster' },
     ],
   },
   {
@@ -83,9 +83,9 @@ const ROUTES = [
       ['San Fernando', 34.2819, -118.4390],
     ],
     landmarks: [
-      { mi: 48.5, kind: 'windfarm', side: -1, off: 3.5, name: 'Altamont wind farm' },
-      { mi: 50.2, kind: 'windfarm', side: 1, off: 4.5, name: 'Altamont wind farm' },
-      { mi: 52.0, kind: 'windfarm', side: -1, off: 5.0, name: 'Altamont wind farm' },
+      { mi: 48.5, kind: 'windfarm', side: -1, off: 5.5, name: 'Altamont wind farm' },
+      { mi: 50.2, kind: 'windfarm', side: 1, off: 6.5, name: 'Altamont wind farm' },
+      { mi: 52.0, kind: 'windfarm', side: -1, off: 7.5, name: 'Altamont wind farm' },
     ],
     /* the Bay Bridge — not a waterway crossing, so declared by hand:
        western suspension span, Yerba Buena gap, eastern span */
@@ -138,10 +138,10 @@ const ROUTES = [
       ['Aurora', 39.7294, -104.8319],
     ],
     landmarks: [
-      { mi: 3.4, kind: 'gardengods', side: -1, off: 5.5, name: 'Garden of the Gods' },
-      { mi: 4.6, kind: 'pulpitrock', side: 1, off: 3.2, name: 'Pulpit Rock' },
-      { mi: 22.6, kind: 'palmerlake', side: -1, off: 4.5, name: 'Palmer Lake' },
-      { mi: 39.8, kind: 'castlebutte', side: 1, off: 3.4, name: 'The Castle Rock' },
+      { mi: 3.4, kind: 'gardengods', side: -1, off: 7.5, name: 'Garden of the Gods' },
+      { mi: 4.6, kind: 'pulpitrock', side: 1, off: 5.2, name: 'Pulpit Rock' },
+      { mi: 22.6, kind: 'palmerlake', side: -1, off: 6.5, name: 'Palmer Lake' },
+      { mi: 39.8, kind: 'castlebutte', side: 1, off: 5.5, name: 'The Castle Rock' },
       { mi: 41.0, kind: 'outlets', side: -1, off: 2.4, name: 'Outlets at Castle Rock' },
       { mi: 80.5, kind: 'bluemustang', side: -1, off: 2.0, name: 'Blue Mustang (Blucifer)' },
     ],

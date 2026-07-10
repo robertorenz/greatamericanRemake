@@ -189,10 +189,23 @@ Real-route data in `js/routes.js` is derived from:
 - **[Open-Meteo](https://open-meteo.com/)** elevation API
   (Copernicus DEM GLO-90, © European Union), with
   [OpenTopoData](https://www.opentopodata.org/) (SRTM 90m) as fallback.
-- Garden of the Gods photo sprite: Wikimedia Commons
-  [Cosprings.jpg](https://commons.wikimedia.org/wiki/File:Cosprings.jpg)
-  (CC0 public-domain dedication), sky removed and baked as a data URI
-  (`js/photos.js`, pipeline in `tools/process-photo.mjs`).
+- Photo-real landmark sprites (`js/photos.js`, pipeline in
+  `tools/bake-photos.mjs`) are processed from free-licensed Wikimedia
+  Commons photographs — skies removed, hazed into the distance:
+  - Garden of the Gods / Pikes Peak: "Cosprings.jpg" (CC0)
+  - Pulpit Rock: "Pulpit Rock from University Village Colorado -
+    panoramio.jpg" (CC BY-SA 3.0)
+  - Palmer Lake: "Palmer Lake, Colorado, general view.JPG" (CC BY 4.0)
+  - The Castle Rock: "Castle Rock, Colorado (3128934901).jpg" (CC BY 2.0)
+  - Tacoma Dome: "Tacome Dome looking south from D & Dock.jpg" (Public domain)
+  - Primm casino: "Primm, Nevada (2).jpg" (CC BY-SA 2.0)
+  - Ivanpah solar: "Ivanpah Solar Power Facility from Nipton Rd.png" (CC BY-SA 4.0)
+  - Altamont wind farm: "Altamont Pass Wind Turbines (22987679213).jpg" (Public domain)
+  - Baker thermometer: "Thermometer Baker California, 2019.jpg" (CC BY-SA 4.0)
+
+  The Washington State Capitol, the outlet mall and the Blue Mustang stay
+  hand-drawn (the Mustang is a copyrighted sculpture — photographs of it
+  are derivative works, so the game keeps its own stylized homage).
 
 Station and place names appear as factual map data. Re-bake with
 `node tools/bake-routes.mjs` (needs internet).

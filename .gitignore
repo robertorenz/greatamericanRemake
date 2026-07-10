@@ -1,3 +1,5 @@
 *.zip
 
 tools/.elev-cache.json
+
+node_modules/
