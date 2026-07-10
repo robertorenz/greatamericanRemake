@@ -1080,57 +1080,101 @@ const LANDMARK_DRAWERS = {
     return { c, worldW: 9500 };
   },
   bluemustang() {                                     // Blucifer, red eyes and all
-    const c = mkCanvasHD(240, 300, 3), g = c.getContext('2d');
-    g.fillStyle = vgrad(g, 258, 300, '#a8b0b8', '#7e858c');  // pedestal
-    g.beginPath(); g.roundRect(58, 260, 134, 40, 4); g.fill();
-    px(g, 66, 274, 118, 14, '#98a0a8');
-    /* far-side legs, darker */
-    g.fillStyle = '#1c3684';
-    g.beginPath(); g.moveTo(108, 250); g.lineTo(104, 190); g.lineTo(116, 186);
-    g.lineTo(120, 250); g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(168, 148); g.lineTo(188, 128); g.lineTo(196, 138);
-    g.lineTo(176, 158); g.closePath(); g.fill();
-    /* body — smooth bezier silhouette, gradient hide */
-    const hide = g.createLinearGradient(80, 40, 210, 260);
-    hide.addColorStop(0, '#3d63d6'); hide.addColorStop(0.5, '#2547a8'); hide.addColorStop(1, '#1a3078');
+    const c = mkCanvasHD(260, 340, 3), g = c.getContext('2d');
+    g.fillStyle = vgrad(g, 298, 340, '#a8b0b8', '#7e858c');  // pedestal
+    g.beginPath(); g.roundRect(62, 302, 142, 38, 4); g.fill();
+    px(g, 70, 316, 126, 12, '#98a0a8');
+
+    /* far-side legs first, in shadow blue */
+    g.fillStyle = '#1a2f77';
+    g.beginPath();                                    // far hind leg
+    g.moveTo(146, 304); g.lineTo(140, 258); g.lineTo(130, 224);
+    g.lineTo(146, 214); g.lineTo(154, 256); g.lineTo(158, 304);
+    g.closePath(); g.fill();
+    g.beginPath();                                    // far foreleg, bent, pawing
+    g.moveTo(172, 128); g.bezierCurveTo(186, 116, 198, 116, 204, 126);
+    g.lineTo(198, 140); g.bezierCurveTo(196, 156, 194, 168, 190, 180);
+    g.lineTo(180, 176); g.bezierCurveTo(184, 162, 184, 150, 182, 142);
+    g.closePath(); g.fill();
+    px(g, 182, 176, 11, 9, '#101f56');                // far fore hoof
+
+    /* tail: flows off the croup down to the base — the sculpture's support */
+    g.fillStyle = '#12266b';
+    g.beginPath();
+    g.moveTo(100, 202);
+    g.bezierCurveTo(76, 224, 60, 254, 56, 288);
+    g.bezierCurveTo(55, 298, 60, 304, 70, 305);
+    g.bezierCurveTo(80, 305, 84, 296, 84, 286);
+    g.bezierCurveTo(86, 262, 94, 236, 108, 216);
+    g.closePath(); g.fill();
+
+    /* body: long rearing diagonal, high arched neck — gradient hide */
+    const hide = g.createLinearGradient(90, 30, 200, 300);
+    hide.addColorStop(0, '#4169e0'); hide.addColorStop(0.45, '#2547a8'); hide.addColorStop(1, '#182e73');
     g.fillStyle = hide;
     g.beginPath();
-    g.moveTo(96, 262);                                // hind hoof
-    g.bezierCurveTo(88, 226, 86, 206, 92, 178);       // gaskin
-    g.bezierCurveTo(84, 156, 86, 132, 96, 116);       // croup
-    g.bezierCurveTo(104, 96, 114, 84, 126, 66);       // back to withers
-    g.bezierCurveTo(134, 52, 142, 42, 154, 34);       // crest
-    g.bezierCurveTo(162, 28, 172, 26, 178, 32);       // poll
-    g.bezierCurveTo(182, 38, 178, 44, 170, 50);       // muzzle
-    g.bezierCurveTo(162, 58, 158, 66, 158, 78);       // throat
-    g.bezierCurveTo(158, 92, 164, 104, 174, 116);     // chest
-    g.bezierCurveTo(184, 124, 192, 120, 198, 114);    // raised foreleg out
-    g.lineTo(208, 126);
-    g.bezierCurveTo(196, 140, 182, 150, 172, 158);    // foreleg folds back
-    g.bezierCurveTo(166, 182, 162, 216, 152, 262);    // belly line down
+    g.moveTo(118, 304);                               // near hind hoof
+    g.bezierCurveTo(112, 276, 108, 254, 112, 236);    // cannon up to hock
+    g.bezierCurveTo(102, 222, 96, 208, 98, 192);      // gaskin into the thigh
+    g.bezierCurveTo(94, 172, 98, 152, 110, 138);      // croup rising
+    g.bezierCurveTo(120, 122, 134, 112, 148, 106);    // the long back to withers
+    g.bezierCurveTo(160, 100, 172, 88, 182, 72);      // neck climbing high
+    g.bezierCurveTo(190, 60, 198, 50, 208, 44);       // crest to the poll
+    g.bezierCurveTo(216, 40, 226, 40, 232, 46);       // forehead
+    g.bezierCurveTo(238, 52, 240, 60, 236, 66);       // down the nose
+    g.lineTo(244, 78);                                // muzzle tip
+    g.bezierCurveTo(240, 84, 232, 84, 224, 80);       // lips / chin
+    g.bezierCurveTo(214, 92, 208, 102, 204, 112);     // jawline into throat
+    g.bezierCurveTo(198, 126, 192, 136, 186, 144);    // throat down to chest
+    g.bezierCurveTo(182, 158, 176, 170, 168, 178);    // chest front
+    g.bezierCurveTo(158, 200, 150, 226, 144, 252);    // belly line falling away
+    g.bezierCurveTo(140, 272, 136, 290, 134, 304);    // down the near hind
     g.closePath(); g.fill();
-    /* muscle highlight along neck and haunch */
-    g.strokeStyle = 'rgba(120,160,255,0.55)'; g.lineWidth = 4; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(130, 70); g.bezierCurveTo(140, 54, 150, 44, 162, 36); g.stroke();
-    g.beginPath(); g.moveTo(98, 168); g.bezierCurveTo(92, 148, 94, 132, 102, 120); g.stroke();
+
+    /* near foreleg: raised high and folded, hoof hanging */
+    g.fillStyle = hide;
+    g.beginPath();
+    g.moveTo(176, 150);                               // shoulder
+    g.bezierCurveTo(192, 138, 210, 132, 222, 138);    // forearm up-forward
+    g.lineTo(226, 150);                               // knee
+    g.bezierCurveTo(224, 166, 220, 182, 214, 196);    // cannon hanging down
+    g.lineTo(202, 190);
+    g.bezierCurveTo(208, 176, 208, 164, 204, 156);    // back of cannon
+    g.closePath(); g.fill();
+    px(g, 204, 190, 12, 10, '#101f56');               // near fore hoof
+    px(g, 112, 296, 13, 10, '#101f56');               // hind hooves
+    px(g, 146, 296, 13, 10, '#0d1b4c');
+
+    /* mane: wind-torn spikes off the crest */
+    g.fillStyle = '#12266b';
+    g.beginPath();
+    g.moveTo(150, 106);
+    g.lineTo(136, 92); g.lineTo(152, 90);
+    g.lineTo(144, 74); g.lineTo(162, 78);
+    g.lineTo(158, 60); g.lineTo(176, 66);
+    g.lineTo(176, 48); g.lineTo(192, 54);
+    g.lineTo(194, 38); g.lineTo(208, 44);
+    g.bezierCurveTo(198, 50, 190, 60, 182, 72);
+    g.bezierCurveTo(172, 88, 160, 100, 150, 106);
+    g.closePath(); g.fill();
+    /* ears */
+    g.beginPath(); g.moveTo(212, 42); g.lineTo(216, 26); g.lineTo(224, 40); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(226, 44); g.lineTo(234, 30); g.lineTo(236, 46); g.closePath(); g.fill();
+
+    /* muscle highlights: neck line, chest, thigh */
+    g.strokeStyle = 'rgba(130,170,255,0.5)'; g.lineWidth = 3.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(196, 116); g.bezierCurveTo(206, 96, 214, 78, 224, 62); g.stroke();
+    g.beginPath(); g.moveTo(170, 172); g.bezierCurveTo(178, 158, 184, 146, 190, 136); g.stroke();
+    g.beginPath(); g.moveTo(106, 190); g.bezierCurveTo(102, 172, 106, 156, 116, 142); g.stroke();
     g.lineCap = 'butt';
-    /* mane and tail, deep navy with flow */
-    g.fillStyle = '#132a6e';
-    g.beginPath(); g.moveTo(126, 66); g.bezierCurveTo(112, 56, 102, 48, 98, 38);
-    g.bezierCurveTo(114, 36, 132, 34, 150, 34); g.bezierCurveTo(140, 44, 132, 56, 126, 66);
-    g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(90, 186); g.bezierCurveTo(72, 206, 58, 226, 52, 244);
-    g.bezierCurveTo(62, 246, 72, 240, 80, 228); g.bezierCurveTo(86, 214, 90, 200, 96, 190);
-    g.closePath(); g.fill();
-    /* hooves */
-    px(g, 92, 256, 12, 8, '#0f2258'); px(g, 146, 256, 12, 8, '#0f2258');
-    /* the eyes */
-    g.fillStyle = 'rgba(232,48,44,0.35)';
-    g.beginPath(); g.arc(168, 38, 9, 0, 7); g.fill();
+
+    /* the eyes — red, glowing */
+    g.fillStyle = 'rgba(232,48,44,0.32)';
+    g.beginPath(); g.arc(224, 56, 10, 0, 7); g.fill();
     g.fillStyle = '#ff4a40';
-    g.beginPath(); g.arc(168, 38, 3.6, 0, 7); g.fill();
+    g.beginPath(); g.arc(224, 56, 3.8, 0, 7); g.fill();
     g.fillStyle = '#ffd0c8';
-    g.beginPath(); g.arc(167, 37, 1.3, 0, 7); g.fill();
+    g.beginPath(); g.arc(223, 55, 1.4, 0, 7); g.fill();
     return { c, worldW: 2400 };
   },
   windfarm() {                                        // Altamont turbines
