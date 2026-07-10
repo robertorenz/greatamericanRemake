@@ -52,6 +52,20 @@ towns at their true mileposts.
 - **Real towns feel like towns** — houses and commercial blocks build up
   within ~1.3 miles of each real town, plus a water tower carrying the
   town's name.
+- **Real gas stations** — fuel stops are actual stations from OpenStreetMap
+  (`amenity=fuel`) with their real names on the lot's sign board, spaced
+  from what actually exists: on I-15 that means Baker really is the last
+  gas before the state line, 60+ empty desert miles ahead.
+- **Real mountains and altitude** — the HUD shows your live elevation from
+  real DEM data. Where the road genuinely climbs, rock cuts wall the inside
+  of the bend and distant peaks open up on the valley side; real local
+  summits get "ELEV 4,190 FT" signs and steep real descents get yellow
+  grade-warning diamonds.
+- **Recognizable landmarks at their true mileposts** — the Columbia's green
+  steel truss spans (the Interstate Bridge), the Bay Bridge suspension
+  towers over open water, the Tacoma Dome, Olympia's Capitol dome, Baker's
+  World's-Tallest-Thermometer, the Ivanpah solar towers, Primm's casino
+  and coaster at the state line, and the Altamont wind farm.
 - The road atlas shows the **true shape of the route** — the Columbia
   crossing, the Cajon Pass switchbacks, the Grapevine — with town mileposts,
   the interstate shield and a scale bar.

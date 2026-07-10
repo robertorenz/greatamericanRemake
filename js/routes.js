@@ -549,6 +549,208 @@ const REAL_ROUTES = [
     "name": "Freedom Way"
    }
   ],
+  "fuel": [
+   {
+    "mi": 5.8,
+    "name": "Chevron"
+   },
+   {
+    "mi": 6.8,
+    "name": "Chevron"
+   },
+   {
+    "mi": 11,
+    "name": "7-Eleven"
+   },
+   {
+    "mi": 14.5,
+    "name": "Safeway Fuel Station"
+   },
+   {
+    "mi": 17,
+    "name": "Chevron"
+   },
+   {
+    "mi": 21.5,
+    "name": "76"
+   },
+   {
+    "mi": 24,
+    "name": "Chevron"
+   },
+   {
+    "mi": 28.5,
+    "name": "Chevron"
+   },
+   {
+    "mi": 30,
+    "name": "Chevron"
+   },
+   {
+    "mi": 35.5,
+    "name": "Shell"
+   },
+   {
+    "mi": 37.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 47,
+    "name": "Safeway Fuel Station"
+   },
+   {
+    "mi": 57.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 60,
+    "name": "Space Age"
+   },
+   {
+    "mi": 64.8,
+    "name": "Texaco"
+   },
+   {
+    "mi": 66.8,
+    "name": "Chevron"
+   },
+   {
+    "mi": 70.8,
+    "name": "Shell"
+   },
+   {
+    "mi": 75.8,
+    "name": "76"
+   },
+   {
+    "mi": 78.5,
+    "name": "76"
+   },
+   {
+    "mi": 80,
+    "name": "Arco"
+   },
+   {
+    "mi": 83.8,
+    "name": "Chevron"
+   },
+   {
+    "mi": 86.5,
+    "name": "Chevron"
+   },
+   {
+    "mi": 89,
+    "name": "Shell"
+   },
+   {
+    "mi": 90,
+    "name": "Arco"
+   },
+   {
+    "mi": 95,
+    "name": "24 Hour CFN - End of t"
+   },
+   {
+    "mi": 104.5,
+    "name": "Chevron"
+   },
+   {
+    "mi": 106.5,
+    "name": "Flying J"
+   },
+   {
+    "mi": 109.8,
+    "name": "Costco Gasoline"
+   },
+   {
+    "mi": 114.8,
+    "name": "Chevron"
+   },
+   {
+    "mi": 119.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 121.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 126.3,
+    "name": "76"
+   },
+   {
+    "mi": 130,
+    "name": "Chevron"
+   },
+   {
+    "mi": 132,
+    "name": "Arco"
+   },
+   {
+    "mi": 134.8,
+    "name": "76"
+   },
+   {
+    "mi": 136.3,
+    "name": "76"
+   },
+   {
+    "mi": 138,
+    "name": "Shell"
+   },
+   {
+    "mi": 142,
+    "name": "76"
+   },
+   {
+    "mi": 143.3,
+    "name": "Arco"
+   },
+   {
+    "mi": 148.8,
+    "name": "Chevron"
+   },
+   {
+    "mi": 151,
+    "name": "76"
+   },
+   {
+    "mi": 154,
+    "name": "Chevron"
+   },
+   {
+    "mi": 156.8,
+    "name": "Shell"
+   },
+   {
+    "mi": 158.3,
+    "name": "76"
+   },
+   {
+    "mi": 159.5,
+    "name": "76"
+   },
+   {
+    "mi": 163.3,
+    "name": "76"
+   }
+  ],
+  "landmarks": [
+   {
+    "mi": 112.4,
+    "kind": "capitol",
+    "side": -1,
+    "off": 3.6,
+    "name": "Washington State Capitol"
+   },
+   {
+    "mi": 141.2,
+    "kind": "dome",
+    "side": 1,
+    "off": 2.6,
+    "name": "Tacoma Dome"
+   }
+  ],
   "curves": [
    68,
    21,
@@ -1753,6 +1955,199 @@ const REAL_ROUTES = [
     "name": ""
    }
   ],
+  "fuel": [
+   {
+    "mi": 7.5,
+    "name": "76"
+   },
+   {
+    "mi": 9.3,
+    "name": ""
+   },
+   {
+    "mi": 11.5,
+    "name": "Arco"
+   },
+   {
+    "mi": 15.8,
+    "name": "Chevron"
+   },
+   {
+    "mi": 17,
+    "name": "Chevron"
+   },
+   {
+    "mi": 18.8,
+    "name": "76"
+   },
+   {
+    "mi": 20,
+    "name": "Mobil"
+   },
+   {
+    "mi": 21,
+    "name": "76"
+   },
+   {
+    "mi": 22,
+    "name": "ARCO Grand Carwash"
+   },
+   {
+    "mi": 29,
+    "name": "Chevron"
+   },
+   {
+    "mi": 31.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 32.8,
+    "name": "Costco Gasoline"
+   },
+   {
+    "mi": 36.5,
+    "name": "Valero"
+   },
+   {
+    "mi": 38.8,
+    "name": "Mobil"
+   },
+   {
+    "mi": 40.8,
+    "name": ""
+   },
+   {
+    "mi": 42.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 44.5,
+    "name": "Chevron"
+   },
+   {
+    "mi": 46,
+    "name": "Speedway"
+   },
+   {
+    "mi": 52,
+    "name": "Arco"
+   },
+   {
+    "mi": 63,
+    "name": "Chevron"
+   },
+   {
+    "mi": 68.5,
+    "name": "Chevron"
+   },
+   {
+    "mi": 70.5,
+    "name": "76"
+   },
+   {
+    "mi": 72.3,
+    "name": "Flying J"
+   },
+   {
+    "mi": 74,
+    "name": "Chevron"
+   },
+   {
+    "mi": 77.5,
+    "name": "G & M"
+   },
+   {
+    "mi": 78.8,
+    "name": "Maverik"
+   },
+   {
+    "mi": 80.3,
+    "name": "Arco"
+   },
+   {
+    "mi": 83.5,
+    "name": "Arco"
+   },
+   {
+    "mi": 84.5,
+    "name": "Mobil"
+   },
+   {
+    "mi": 108.5,
+    "name": "Arco"
+   },
+   {
+    "mi": 113.5,
+    "name": "Food 4 Less"
+   },
+   {
+    "mi": 115,
+    "name": "Barstow Fuel 76"
+   },
+   {
+    "mi": 121.8,
+    "name": "76"
+   },
+   {
+    "mi": 124.8,
+    "name": "EddieWorld"
+   },
+   {
+    "mi": 128.5,
+    "name": "Express Gas"
+   },
+   {
+    "mi": 136.5,
+    "name": ""
+   },
+   {
+    "mi": 164.3,
+    "name": "Shell"
+   },
+   {
+    "mi": 176.3,
+    "name": "Mobil"
+   },
+   {
+    "mi": 221.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 226,
+    "name": "Flying J"
+   },
+   {
+    "mi": 238.5,
+    "name": "Chevron"
+   },
+   {
+    "mi": 263.3,
+    "name": "Standard"
+   }
+  ],
+  "landmarks": [
+   {
+    "mi": 177.3,
+    "kind": "thermometer",
+    "side": -1,
+    "off": 2.2,
+    "name": "World's Tallest Thermometer"
+   },
+   {
+    "mi": 219.5,
+    "kind": "solar",
+    "side": -1,
+    "off": 5.5,
+    "name": "Ivanpah Solar Towers"
+   },
+   {
+    "mi": 226.2,
+    "kind": "casino",
+    "side": -1,
+    "off": 2.8,
+    "name": "Primm casino & coaster"
+   }
+  ],
   "curves": [
    47,
    15,
@@ -2951,6 +3346,18 @@ const REAL_ROUTES = [
   ],
   "rivers": [
    {
+    "mi": 3.6,
+    "len": 1.5,
+    "name": "San Francisco Bay",
+    "style": "suspension"
+   },
+   {
+    "mi": 5.8,
+    "len": 2.4,
+    "name": "San Francisco Bay",
+    "style": "truss"
+   },
+   {
     "mi": 34.54,
     "name": "Alamo Canal",
     "len": 0.16
@@ -3019,10 +3426,6 @@ const REAL_ROUTES = [
   "overpasses": [
    {
     "mi": 2.1,
-    "name": ""
-   },
-   {
-    "mi": 7.73,
     "name": ""
    },
    {
@@ -3192,6 +3595,199 @@ const REAL_ROUTES = [
    {
     "mi": 157.23,
     "name": "West Mountain View Avenue"
+   },
+   {
+    "mi": 159.52,
+    "name": "West Kamm Avenue"
+   }
+  ],
+  "fuel": [
+   {
+    "mi": 8.5,
+    "name": "Fueling Facility"
+   },
+   {
+    "mi": 9.5,
+    "name": "Chevron"
+   },
+   {
+    "mi": 11,
+    "name": "Quick Stop"
+   },
+   {
+    "mi": 14.5,
+    "name": "Central Gas"
+   },
+   {
+    "mi": 18.8,
+    "name": "Shell"
+   },
+   {
+    "mi": 20.5,
+    "name": "All Star"
+   },
+   {
+    "mi": 22.5,
+    "name": "Bayfair Shell"
+   },
+   {
+    "mi": 24.8,
+    "name": "Castro Valley Union 76"
+   },
+   {
+    "mi": 26.3,
+    "name": "76"
+   },
+   {
+    "mi": 33.5,
+    "name": "Shell"
+   },
+   {
+    "mi": 37.3,
+    "name": "Shell"
+   },
+   {
+    "mi": 40,
+    "name": "Chevron"
+   },
+   {
+    "mi": 45.5,
+    "name": "Arco"
+   },
+   {
+    "mi": 46.5,
+    "name": "Chevron"
+   },
+   {
+    "mi": 57,
+    "name": "Mobil"
+   },
+   {
+    "mi": 76,
+    "name": ""
+   },
+   {
+    "mi": 109.5,
+    "name": "Love's"
+   },
+   {
+    "mi": 125.5,
+    "name": "Shell"
+   },
+   {
+    "mi": 131.8,
+    "name": "Chevron"
+   },
+   {
+    "mi": 183.3,
+    "name": ""
+   },
+   {
+    "mi": 197.8,
+    "name": "76"
+   },
+   {
+    "mi": 212.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 238.5,
+    "name": "76"
+   },
+   {
+    "mi": 259.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 264.3,
+    "name": "Chevron"
+   },
+   {
+    "mi": 272.8,
+    "name": ""
+   },
+   {
+    "mi": 288.8,
+    "name": "Shell"
+   },
+   {
+    "mi": 298,
+    "name": "Mobil"
+   },
+   {
+    "mi": 301.3,
+    "name": "Valero"
+   },
+   {
+    "mi": 311.5,
+    "name": "Chevron"
+   },
+   {
+    "mi": 314.3,
+    "name": "76"
+   },
+   {
+    "mi": 340.8,
+    "name": "Shell"
+   },
+   {
+    "mi": 346,
+    "name": "Arco"
+   },
+   {
+    "mi": 348,
+    "name": "76"
+   },
+   {
+    "mi": 350,
+    "name": "76"
+   },
+   {
+    "mi": 357.5,
+    "name": "Mobil"
+   },
+   {
+    "mi": 359.8,
+    "name": "76"
+   },
+   {
+    "mi": 361.8,
+    "name": "Arco"
+   },
+   {
+    "mi": 362.8,
+    "name": "Chevron"
+   },
+   {
+    "mi": 367.8,
+    "name": "Shell"
+   },
+   {
+    "mi": 370.3,
+    "name": ""
+   }
+  ],
+  "landmarks": [
+   {
+    "mi": 48.5,
+    "kind": "windfarm",
+    "side": -1,
+    "off": 3.5,
+    "name": "Altamont wind farm"
+   },
+   {
+    "mi": 50.2,
+    "kind": "windfarm",
+    "side": 1,
+    "off": 4.5,
+    "name": "Altamont wind farm"
+   },
+   {
+    "mi": 52,
+    "kind": "windfarm",
+    "side": -1,
+    "off": 5,
+    "name": "Altamont wind farm"
    }
   ],
   "curves": [

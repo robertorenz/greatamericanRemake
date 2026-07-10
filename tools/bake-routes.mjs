@@ -29,6 +29,11 @@ const ROUTES = [
       ['Tacoma', 47.2529, -122.4443],
       ['Federal Way', 47.3223, -122.3126],
     ],
+    /* recognizable landmarks at their true mileposts (side: -1 left, +1 right) */
+    landmarks: [
+      { mi: 112.4, kind: 'capitol', side: -1, off: 3.6, name: 'Washington State Capitol' },
+      { mi: 141.2, kind: 'dome', side: 1, off: 2.6, name: 'Tacoma Dome' },
+    ],
   },
   {
     id: 'i15-la-lv',
@@ -48,6 +53,11 @@ const ROUTES = [
       ['Mountain Pass', 35.4728, -115.5433],
       ['Primm', 35.6103, -115.3883],
       ['Jean', 35.7789, -115.3239],
+    ],
+    landmarks: [
+      { mi: 177.3, kind: 'thermometer', side: -1, off: 2.2, name: 'World\'s Tallest Thermometer' },
+      { mi: 219.5, kind: 'solar', side: -1, off: 5.5, name: 'Ivanpah Solar Towers' },
+      { mi: 226.2, kind: 'casino', side: -1, off: 2.8, name: 'Primm casino & coaster' },
     ],
   },
   {
@@ -71,6 +81,17 @@ const ROUTES = [
       ['Grapevine', 34.9269, -118.9204],
       ['Santa Clarita', 34.3917, -118.5426],
       ['San Fernando', 34.2819, -118.4390],
+    ],
+    landmarks: [
+      { mi: 48.5, kind: 'windfarm', side: -1, off: 3.5, name: 'Altamont wind farm' },
+      { mi: 50.2, kind: 'windfarm', side: 1, off: 4.5, name: 'Altamont wind farm' },
+      { mi: 52.0, kind: 'windfarm', side: -1, off: 5.0, name: 'Altamont wind farm' },
+    ],
+    /* the Bay Bridge — not a waterway crossing, so declared by hand:
+       western suspension span, Yerba Buena gap, eastern span */
+    extraRivers: [
+      { mi: 3.6, len: 1.5, name: 'San Francisco Bay', style: 'suspension' },
+      { mi: 5.8, len: 2.4, name: 'San Francisco Bay', style: 'truss' },
     ],
   },
 ];
@@ -243,6 +264,8 @@ async function bake(def) {
     `node[highway=motorway_junction](around:130,${polyStr});` +
     `way[waterway~"^(river|canal)$"][name](around:90,${polyStr});` +
     `way[bridge][bridge!=no][highway~"^(motorway_link|trunk|trunk_link|primary|primary_link|secondary|tertiary|unclassified|residential)$"](around:45,${polyStr});` +
+    `node[amenity=fuel](around:300,${polyStr});` +
+    `way[amenity=fuel](around:300,${polyStr});` +
     `);out tags geom;`);
   console.log(`  overpass: ${osm.elements.length} elements`);
 
@@ -306,6 +329,10 @@ async function bake(def) {
   rivers.sort((a, b) => a.mi - b.mi);
   rivers = rivers.filter((r, i) => !rivers.slice(0, i).some(o =>
     Math.abs(o.mi - r.mi) < 2.5 && o.name === r.name || Math.abs(o.mi - r.mi) < 0.3)).slice(0, 14);
+  if (def.extraRivers) {
+    rivers = rivers.filter(r => !def.extraRivers.some(x => r.mi > x.mi - 1 && r.mi < x.mi + x.len + 1))
+      .concat(def.extraRivers).sort((a, b) => a.mi - b.mi);
+  }
 
   /* real overpasses: side roads bridging across the interstate */
   let overpasses = [];
@@ -325,7 +352,26 @@ async function bake(def) {
   }
   overpasses = pickedOv.slice(0, 44);
 
-  console.log(`  exits ${exits.length}, river crossings ${rivers.length} [${rivers.map(r => r.name).join(', ')}], overpasses ${overpasses.length}`);
+  /* real gas stations near the highway */
+  let fuel = [];
+  for (const el of osm.elements) {
+    if (!el.tags || el.tags.amenity !== 'fuel') continue;
+    const pt = el.type === 'node' ? [el.lon, el.lat]
+      : el.geometry && el.geometry.length ? [el.geometry[0].lon, el.geometry[0].lat] : null;
+    if (!pt) continue;
+    const { mi, d } = nearestSampleMi(pt[1], pt[0]);
+    if (d > 0.3 || mi < 5 || mi > miles - 6) continue;
+    fuel.push({ mi: +mi.toFixed(1), name: (el.tags.name || el.tags.brand || '').slice(0, 22) });
+  }
+  fuel.sort((a, b) => a.mi - b.mi || (b.name ? 1 : 0) - (a.name ? 1 : 0));
+  fuel = fuel.filter((f, i) => {
+    const prev = fuel.slice(0, i).filter(o => Math.abs(o.mi - f.mi) < 1.0);
+    return !prev.length;
+  }).slice(0, 90);
+
+  console.log(`  exits ${exits.length}, rivers ${rivers.length} [${rivers.map(r => r.name).join(', ')}], overpasses ${overpasses.length}, fuel ${fuel.length}`);
+  const gaps = fuel.map((f, i) => i ? f.mi - fuel[i - 1].mi : f.mi);
+  console.log(`  fuel gaps — max ${Math.max(...gaps, 0).toFixed(0)} mi; named: ${fuel.filter(f => f.name).length}`);
 
   /* display polyline for the atlas: simplified + rounded */
   const geo = rdp(coords, 0.0022).map(([lon, lat]) => [+lon.toFixed(4), +lat.toFixed(4)]);
@@ -337,7 +383,8 @@ async function bake(def) {
     blurb: def.blurb,
     miles, par: Math.round((miles / 95) * 20) / 20,
     towns: towns.map(({ mi, name }) => ({ mi, name })),
-    exits, rivers, overpasses,
+    exits, rivers, overpasses, fuel,
+    landmarks: def.landmarks || [],
     curves: smooth, elevFt, geo,
   };
 }

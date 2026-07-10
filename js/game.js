@@ -33,7 +33,7 @@ const CLOCK_SCALE  = 60;               // arcade: 1 real second = 1 game minute
    (arcade: 360000/60 = 6000 = UNITS_PER_MILE). */
 const REAL_CLOCK_SCALE = 5;
 const REAL_CURVE_GAIN  = 0.075;        // engine curve per (degree of heading change / mile)
-const REAL_ELEV_UNITS  = 9;            // world Y units per foot of real elevation
+const REAL_ELEV_UNITS  = 11;           // world Y units per foot of real elevation
 const SPEED_LIMIT  = 55;               // posted
 const BUST_MPH     = 68;               // radar tolerance
 const TICKET_MIN   = 45;               // game-minutes lost per ticket
@@ -665,6 +665,234 @@ function drawUrbanBlock(v) {
   return { c, worldW: 2700 };
 }
 
+/* Summit marker: real local maximum of the elevation profile */
+function drawSummitSign(name, ft) {
+  const c = mkCanvas(340, 220), g = c.getContext('2d');
+  px(g, 60, 128, 11, 92, '#8a8f96'); px(g, 269, 128, 11, 92, '#8a8f96');
+  px(g, 8, 8, 324, 120, '#12633f');
+  g.strokeStyle = '#f2f0e8'; g.lineWidth = 4; g.strokeRect(12, 12, 316, 112);
+  g.fillStyle = '#f2f0e8'; g.textAlign = 'center';
+  g.font = 'bold 30px "Arial Narrow", Arial';
+  g.fillText(name.toUpperCase(), 170, 56, 296);
+  g.font = 'bold 26px "Arial Narrow", Arial';
+  g.fillText(`ELEV ${ft.toLocaleString('en-US')} FT`, 170, 102, 296);
+  return { c, worldW: 1800 };
+}
+
+/* Yellow diamond: steep downgrade ahead */
+function drawGradeSign(pct, miles) {
+  const c = mkCanvas(240, 300), g = c.getContext('2d');
+  px(g, 114, 168, 12, 132, '#8a8f96');
+  g.save(); g.translate(120, 92); g.rotate(Math.PI / 4);
+  px(g, -62, -62, 124, 124, '#e8b93c');
+  g.strokeStyle = '#2c2a24'; g.lineWidth = 6; g.strokeRect(-56, -56, 112, 112);
+  g.restore();
+  g.fillStyle = '#2c2a24'; g.textAlign = 'center';
+  g.font = 'bold 34px Impact, "Arial Narrow", sans-serif';
+  g.fillText(`${pct}%`, 120, 86);
+  g.font = 'bold 18px "Arial Narrow", Arial';
+  g.fillText('GRADE', 120, 112);
+  px(g, 30, 170, 180, 44, '#e8b93c');
+  g.strokeStyle = '#2c2a24'; g.lineWidth = 4; g.strokeRect(33, 173, 174, 38);
+  g.font = 'bold 20px "Arial Narrow", Arial';
+  g.fillText(`NEXT ${miles} MILES`, 120, 199);
+  return { c, worldW: 1050 };
+}
+
+/* Station name board at a real gas stop */
+function drawStationBoard(name) {
+  const c = mkCanvas(280, 260), g = c.getContext('2d');
+  px(g, 128, 90, 14, 170, '#8a8f96');
+  px(g, 10, 8, 260, 84, '#f2f0e8');
+  g.strokeStyle = '#2b5d8f'; g.lineWidth = 6; g.strokeRect(13, 11, 254, 78);
+  g.fillStyle = '#2b5d8f'; g.textAlign = 'center';
+  g.font = 'bold 28px Impact, "Arial Narrow", sans-serif';
+  g.fillText(name.toUpperCase(), 140, 60, 234);
+  return { c, worldW: 1500 };
+}
+
+/* Rock cut / mountainside wall flanking real climbs */
+function drawRockWall(pal, v) {
+  const c = mkCanvas(640, 300), g = c.getContext('2d');
+  const top = i => 30 + 46 * Math.abs(Math.sin(i * 2.7 + v * 5)) + 24 * Math.abs(Math.sin(i * 6.1 + v * 3));
+  g.fillStyle = pal[0];
+  g.beginPath(); g.moveTo(0, 300);
+  for (let i = 0; i <= 16; i++) g.lineTo(i * 40, top(i));
+  g.lineTo(640, 300); g.closePath(); g.fill();
+  g.fillStyle = pal[1];                                // lit facets
+  for (let i = 0; i < 16; i += 2) {
+    g.beginPath();
+    g.moveTo(i * 40, top(i)); g.lineTo(i * 40 + 40, top(i + 1));
+    g.lineTo(i * 40 + 34, Math.min(300, top(i + 1) + 150)); g.lineTo(i * 40, Math.min(300, top(i) + 130));
+    g.closePath(); g.fill();
+  }
+  g.strokeStyle = pal[2]; g.lineWidth = 3;             // strata lines
+  for (let y = 90; y < 290; y += 44) {
+    g.beginPath(); g.moveTo(0, y + 12 * Math.sin(y + v));
+    for (let x = 40; x <= 640; x += 40) g.lineTo(x, y + 12 * Math.sin(x / 60 + y + v));
+    g.stroke();
+  }
+  return { c, worldW: 8200 };
+}
+
+/* Big distant peak seen from the pass — the valley side view */
+function drawPeak(snow, pal) {
+  const c = mkCanvas(720, 330), g = c.getContext('2d');
+  const m = (cx, w, h, col) => {
+    g.fillStyle = col;
+    g.beginPath(); g.moveTo(cx - w / 2, 330);
+    g.lineTo(cx - w * 0.12, h + (330 - h) * 0.22); g.lineTo(cx, h);
+    g.lineTo(cx + w * 0.15, h + (330 - h) * 0.18); g.lineTo(cx + w / 2, 330);
+    g.closePath(); g.fill();
+    if (snow) {
+      g.fillStyle = '#eef1f4';
+      g.beginPath(); g.moveTo(cx - w * 0.09, h + (330 - h) * 0.17); g.lineTo(cx, h);
+      g.lineTo(cx + w * 0.11, h + (330 - h) * 0.14); g.lineTo(cx + w * 0.04, h + (330 - h) * 0.22);
+      g.closePath(); g.fill();
+    }
+  };
+  m(190, 420, 96, pal[0]);
+  m(480, 520, 36, pal[1]);
+  m(640, 300, 150, pal[0]);
+  return { c, worldW: 17000 };
+}
+
+/* Green steel through-truss portal — the Interstate Bridge look.
+   Drive-through: the center is transparent, like the overpass. */
+function drawTruss() {
+  const c = mkCanvas(760, 300), g = c.getContext('2d');
+  const green = '#3f6a52', dark = '#33573f';
+  px(g, 0, 24, 760, 16, green);                       // top chord
+  px(g, 208, 24, 26, 276, green);                     // legs
+  px(g, 526, 24, 26, 276, green);
+  g.strokeStyle = dark; g.lineWidth = 9;              // arch + lattice
+  g.beginPath(); g.moveTo(214, 120); g.quadraticCurveTo(380, -30, 546, 120); g.stroke();
+  g.lineWidth = 5;
+  for (let x = 250; x < 520; x += 62) {
+    g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 40, 78); g.stroke();
+    g.beginPath(); g.moveTo(x + 40, 32); g.lineTo(x, 78); g.stroke();
+  }
+  px(g, 200, 0, 42, 30, dark); px(g, 518, 0, 42, 30, dark);   // portal caps
+  return { c, worldW: 15500 };
+}
+
+/* Suspension tower with draped cables — the Bay Bridge western span */
+function drawSuspTower() {
+  const c = mkCanvas(760, 340), g = c.getContext('2d');
+  const steel = '#6d7480', dark = '#575d68';
+  const leg = x => { px(g, x, 20, 30, 320, steel); px(g, x + 22, 20, 8, 320, dark); };
+  leg(228); leg(502);
+  px(g, 214, 20, 332, 18, steel);                     // tower top strut
+  px(g, 222, 120, 316, 14, steel);                    // mid struts
+  px(g, 222, 220, 316, 14, steel);
+  g.strokeStyle = dark; g.lineWidth = 7;              // main cables draping away
+  g.beginPath(); g.moveTo(0, 210); g.quadraticCurveTo(120, 34, 243, 26); g.stroke();
+  g.beginPath(); g.moveTo(760, 210); g.quadraticCurveTo(640, 34, 517, 26); g.stroke();
+  g.lineWidth = 3;                                    // suspenders
+  for (let x = 40; x < 220; x += 36) {
+    const t = (x - 0) / 243, cy = 210 - 176 * (2 * t - t * t);
+    g.beginPath(); g.moveTo(x, cy + 6); g.lineTo(x, 300); g.stroke();
+    g.beginPath(); g.moveTo(760 - x, cy + 6); g.lineTo(760 - x, 300); g.stroke();
+  }
+  return { c, worldW: 15500 };
+}
+
+/* ---------- Recognizable landmarks, placed at real mileposts ---------- */
+const LANDMARK_DRAWERS = {
+  dome() {                                            // Tacoma Dome
+    const c = mkCanvas(420, 240), g = c.getContext('2d');
+    g.fillStyle = '#7a5c40';
+    g.beginPath(); g.arc(210, 218, 178, Math.PI, 0); g.fill();
+    g.strokeStyle = '#5f4630'; g.lineWidth = 4;       // wood ribs
+    for (let a = 1; a < 8; a++) {
+      const t = a / 8 * Math.PI;
+      g.beginPath(); g.moveTo(210, 40);
+      g.quadraticCurveTo(210 + Math.cos(Math.PI - t) * 120, 90, 210 + Math.cos(Math.PI - t) * 178, 218);
+      g.stroke();
+    }
+    px(g, 30, 218, 360, 22, '#8d97a0');               // base ring
+    px(g, 196, 20, 28, 20, '#5f4630');                // cap
+    return { c, worldW: 5200 };
+  },
+  capitol() {                                         // WA State Capitol dome
+    const c = mkCanvas(320, 300), g = c.getContext('2d');
+    px(g, 30, 210, 260, 90, '#cfc9b8');               // sandstone block
+    g.fillStyle = '#3a4450';
+    for (let x = 52; x < 270; x += 34) px(g, x, 232, 16, 46, '#3a4450');
+    px(g, 96, 150, 128, 60, '#cfc9b8');               // colonnade drum
+    g.fillStyle = '#a49e8e';
+    for (let x = 102; x < 220; x += 18) px(g, x, 154, 8, 52, '#a49e8e');
+    g.fillStyle = '#b8b2a2';                          // dome
+    g.beginPath(); g.arc(160, 150, 66, Math.PI, 0); g.fill();
+    px(g, 150, 60, 20, 26, '#b8b2a2');                // lantern
+    g.beginPath(); g.arc(160, 58, 12, Math.PI, 0); g.fill();
+    return { c, worldW: 4800 };
+  },
+  thermometer() {                                     // Baker's 134-ft thermometer
+    const c = mkCanvas(180, 340), g = c.getContext('2d');
+    px(g, 66, 10, 48, 300, '#e8e6de');                // white column
+    g.strokeStyle = '#b8b4a8'; g.lineWidth = 3; g.strokeRect(66, 10, 48, 300);
+    for (let y = 26; y < 290; y += 34)                // red digital blocks
+      px(g, 76, y, 28, 20, y > 120 ? '#c8442c' : '#3a3f47');
+    px(g, 58, 0, 64, 14, '#c8442c');                  // cap
+    px(g, 40, 310, 100, 30, '#9a9284');               // base
+    return { c, worldW: 1500 };
+  },
+  solar() {                                           // Ivanpah heliostat towers
+    const c = mkCanvas(560, 260), g = c.getContext('2d');
+    const tower = x => {
+      px(g, x, 60, 14, 160, '#c9cdd2');
+      g.fillStyle = '#fff4c8';                        // glowing receiver
+      g.beginPath(); g.arc(x + 7, 52, 16, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,238,170,0.45)';
+      g.beginPath(); g.arc(x + 7, 52, 26, 0, 7); g.fill();
+    };
+    tower(120); tower(300); tower(452);
+    g.fillStyle = '#dfe6ec';                          // mirror field shimmer
+    for (let x = 10; x < 545; x += 17)
+      for (let y = 224; y < 254; y += 12)
+        if (Math.random() < 0.7) px(g, x, y, 11, 5, '#dfe6ec');
+    return { c, worldW: 14000 };
+  },
+  casino() {                                          // Primm: hotel + coaster
+    const c = mkCanvas(560, 260), g = c.getContext('2d');
+    px(g, 40, 90, 220, 170, '#c8b690');               // hotel slab
+    px(g, 40, 90, 220, 16, '#a4402e');
+    g.fillStyle = '#4c5668';
+    for (let y = 118; y < 240; y += 22)
+      for (let x = 54; x < 244; x += 26) px(g, x, y, 14, 12, '#4c5668');
+    g.strokeStyle = '#e8c33c'; g.lineWidth = 7;       // yellow coaster loop
+    g.beginPath(); g.moveTo(280, 260); g.quadraticCurveTo(330, 40, 420, 120); g.stroke();
+    g.beginPath(); g.arc(430, 150, 46, 0, 7); g.stroke();
+    g.beginPath(); g.moveTo(470, 190); g.quadraticCurveTo(520, 230, 560, 200); g.stroke();
+    g.strokeStyle = '#b09230'; g.lineWidth = 4;       // supports
+    for (let x = 300; x < 540; x += 40) { g.beginPath(); g.moveTo(x, 260); g.lineTo(x + 8, 160); g.stroke(); }
+    return { c, worldW: 9000 };
+  },
+  windfarm() {                                        // Altamont turbines
+    const c = mkCanvas(520, 300), g = c.getContext('2d');
+    const turbine = (x, y, s) => {
+      g.strokeStyle = '#e4e6e2'; g.lineWidth = 6 * s;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 110 * s); g.stroke();
+      g.lineWidth = 5 * s;
+      for (let b = 0; b < 3; b++) {
+        const a = b * 2.09 + x * 0.7;
+        g.beginPath(); g.moveTo(x, y - 110 * s);
+        g.lineTo(x + Math.cos(a) * 52 * s, y - 110 * s + Math.sin(a) * 52 * s); g.stroke();
+      }
+    };
+    g.fillStyle = '#9aa06a';                          // golden hill
+    g.beginPath(); g.moveTo(0, 300); g.quadraticCurveTo(260, 170, 520, 300); g.fill();
+    turbine(90, 268, 1); turbine(230, 240, 0.85); turbine(360, 252, 0.95); turbine(465, 272, 0.8);
+    return { c, worldW: 12000 };
+  },
+};
+const LANDMARK_CACHE = {};
+function getLandmark(kind) {
+  if (!LANDMARK_CACHE[kind] && LANDMARK_DRAWERS[kind]) LANDMARK_CACHE[kind] = LANDMARK_DRAWERS[kind]();
+  return LANDMARK_CACHE[kind];
+}
+
 function drawStation() {
   const c = mkCanvas(300, 170), g = c.getContext('2d');
   px(g, 24, 30, 252, 16, '#e8e2d2');                  // canopy
@@ -1035,6 +1263,8 @@ function buildSprites() {
   SPR.msvcNextL = drawServiceSign('MECHANIC', 'NEXT LEFT', 'wrench');
   SPR.billboards = BILLBOARD_TEXTS.map(t => drawBillboard(t));
   SPR.overpass = drawOverpass();
+  SPR.truss = drawTruss();
+  SPR.suspTower = drawSuspTower();
   SPR.urban = [drawHouse(0), drawHouse(1), drawUrbanBlock(0), drawUrbanBlock(1)];
 }
 
@@ -1652,6 +1882,7 @@ function beginLeg(n) {
   const leg = {
     to: n.to, miles: n.miles, regionId: n.region, region, weather,
     route: n.route || null, highway: n.route ? n.route.highway : null,
+    baseElev: n.route ? n.route.elevFt[0] : 0,
     segPerMile, upm: segPerMile * SEG_LEN,
     segments: [],
     trackLen: 0, finishZ: finishSegs * SEG_LEN,
@@ -1719,15 +1950,36 @@ function beginLeg(n) {
   while (segs.length < finishSegs + 600) addSeg(0, lastY());
   leg.trackLen = segs.length * SEG_LEN;
 
-  /* --- roadside scenery (real routes turn urban near their real towns) --- */
+  /* --- roadside scenery (real routes turn urban near their real towns,
+         and mountainous where the real elevation profile climbs) --- */
   const urbanNear = mi => {
     if (!n.route) return false;
     if (mi < 2.2 || mi > n.miles - 2.5) return true;         // city outskirts at each end
     return n.route.towns.some(tw => Math.abs(tw.mi - mi) < 1.3);
   };
+  const elevArr = n.route ? n.route.elevFt : null;
+  const gradeAt = mi => {                                    // ft per mile, from real DEM
+    const i = clamp(Math.round(mi), 1, elevArr.length - 2);
+    return (elevArr[i + 1] - elevArr[i - 1]) / 2;
+  };
+  const arid = n.region === 'desert' || n.region === 'plains';
+  const rockPal = arid ? ['#96754e', '#a98a5e', '#7d5f42'] : ['#6f6a60', '#837d70', '#5b564d'];
+  const rockWalls = n.route ? [drawRockWall(rockPal, 1), drawRockWall(rockPal, 2), drawRockWall(rockPal, 3)] : null;
+  const peakSpr = n.route ? drawPeak(!arid, arid ? ['#8a6a48', '#a3825c'] : ['#5c6a74', '#6e7d88']) : null;
+  let wallSide = Math.random() < 0.5 ? -1 : 1;
   let sIdx = randInt(20, 40);
   while (sIdx < finishSegs - 40) {
-    if (urbanNear(sIdx / segPerMile)) {
+    const mmi = sIdx / segPerMile;
+    if (n.route && Math.abs(gradeAt(mmi)) > 130) {
+      /* mountain pass: rock cut hugs the inside of the bend, valley opens opposite */
+      const cv = segs[sIdx].curve;
+      if (cv > 0.4) wallSide = 1; else if (cv < -0.4) wallSide = -1;
+      segs[sIdx].sprites.push({ spr: pick(rockWalls), offset: wallSide * rand(2.15, 3.0) });
+      const r = Math.random();
+      if (r < 0.28) segs[sIdx].sprites.push({ spr: peakSpr, offset: -wallSide * rand(4.5, 8) });
+      else if (r < 0.55) segs[sIdx].sprites.push({ spr: arid ? SPR.boulder : SPR.pine, offset: -wallSide * rand(1.6, 2.6) });
+      sIdx += randInt(5, 11);
+    } else if (urbanNear(mmi)) {
       const spr = Math.random() < 0.82 ? pick(SPR.urban) : pick(SPR.billboards);
       const side = Math.random() < 0.5 ? -1 : 1;
       segs[sIdx].sprites.push({ spr, offset: side * rand(1.4, 2.4) });
@@ -1764,6 +2016,40 @@ function beginLeg(n) {
       const at = Math.round(mi * segPerMile) + 7;
       if (segs[at]) segs[at].sprites.push({ spr: drawDistanceSign([[destName, n.miles - mi]]), offset: 1.55 });
     }
+
+    /* summit signs at real local maxima of the elevation profile */
+    const elev = n.route.elevFt;
+    let lastSummit = -99;
+    for (let m = 4; m < n.miles - 5; m++) {
+      const e = elev[m];
+      if (e < elev[m - 1] || e < elev[m + 1] || m - lastSummit < 8) continue;
+      let lmin = e, rmin = e;
+      for (let k = Math.max(0, m - 10); k < m; k++) lmin = Math.min(lmin, elev[k]);
+      for (let k = m + 1; k <= Math.min(elev.length - 1, m + 10); k++) rmin = Math.min(rmin, elev[k]);
+      if (Math.min(e - lmin, e - rmin) < 220) continue;      // needs real prominence
+      lastSummit = m;
+      const tn = towns.find(t => Math.abs(t.mi - m) < 4);
+      const at = Math.round(m * segPerMile);
+      if (segs[at]) segs[at].sprites.push({
+        spr: drawSummitSign(tn ? tn.name : 'SUMMIT', e), offset: 1.5,
+      });
+    }
+
+    /* yellow warnings where the real road drops hard */
+    let clearAt = -1;
+    for (let m = 2; m < n.miles - 4; m++) {
+      if (m < clearAt) continue;
+      if (elev[m + 1] - elev[m] > -150 || elev[m + 2] - elev[m + 1] > -90) continue;
+      let len = 0, steepest = 0;
+      while (m + len + 1 < elev.length && elev[m + len + 1] - elev[m + len] < -60) {
+        steepest = Math.max(steepest, elev[m + len] - elev[m + len + 1]);
+        len++;
+      }
+      const pct = Math.min(9, Math.max(3, Math.round(steepest / 52.8)));
+      const at = Math.round((m - 0.35) * segPerMile);
+      if (segs[at]) segs[at].sprites.push({ spr: drawGradeSign(pct, Math.max(1, len)), offset: 1.45 });
+      clearAt = m + len + 3;
+    }
   }
 
   /* --- service exits (gas + mechanic): signed ramp, apron, stop to use --- */
@@ -1773,9 +2059,9 @@ function beginLeg(n) {
     return clamp(1 - (i - st.pumpsEnd) / (st.rampEnd - st.pumpsEnd), 0, 1);
   };
   const stopRanges = [];
-  const makeStop = (type, z) => {
+  const makeStop = (type, z, label) => {
     const side = Math.random() < 0.5 ? -1 : 1;   // -1 left, +1 right
-    const st = { type, rampStart: z, pumpsStart: z + 120, pumpsEnd: z + 170, rampEnd: z + 195, side, warned: false, missed: false };
+    const st = { type, label, rampStart: z, pumpsStart: z + 120, pumpsEnd: z + 170, rampEnd: z + 195, side, warned: false, missed: false };
     if (st.rampEnd >= finishSegs - 60 || z - 250 < 150) return;
     leg.stops.push(st);
     stopRanges.push([z - 250, st.rampEnd + 15]);
@@ -1794,15 +2080,40 @@ function beginLeg(n) {
     putS(z + 4, side > 0 ? SPR.exitSignR : SPR.exitSignL, side * 1.5);
     putS(st.pumpsStart + 6, gas ? SPR.gasSign : SPR.mechSign, side * 2.1);
     putS(st.pumpsStart + 16, gas ? SPR.station : SPR.shop, side * 2.8);
+    if (label) putS(st.pumpsStart + 26, drawStationBoard(label), side * 2.3);
     putS(st.pumpsEnd + 10, gas ? SPR.gasSign : SPR.mechSign, side * 2.1);
   };
   const overlapsStop = (z) =>
     stopRanges.some(r => z - 250 < r[1] + 60 && z + 260 > r[0] - 60);
 
-  let gasMile = rand(85, 120);
-  while (gasMile < n.miles - 30) {
-    makeStop('gas', Math.round(gasMile * segPerMile));
-    gasMile += rand(100, 135);
+  if (n.route && (n.route.fuel || []).length) {
+    /* real gas stations, chosen for ~70–140 mile spacing; where nothing real
+       exists in the window (the Mojave), the last station before the gap is
+       it — just like the real road */
+    const fuels = n.route.fuel;
+    let cursor = -15, guard = 0;
+    while (cursor < n.miles - 45 && guard++ < 40) {
+      const lo = cursor + 70, hi = cursor + 140, center = cursor + 105;
+      const usable = f => f.mi > cursor + 28 && f.mi < n.miles - 10;
+      const inWin = fuels.filter(f => usable(f) && f.mi >= lo && f.mi <= hi);
+      let pickF;
+      if (inWin.length) {
+        const score = f => Math.abs(f.mi - center) - (f.name ? 9 : 0);
+        pickF = inWin.reduce((a, b) => score(a) <= score(b) ? a : b);
+      } else {
+        const before = fuels.filter(f => usable(f) && f.mi < lo);
+        pickF = before[before.length - 1] || fuels.find(f => usable(f) && f.mi > hi);
+      }
+      if (!pickF) break;
+      makeStop('gas', Math.round(pickF.mi * segPerMile), pickF.name || undefined);
+      cursor = pickF.mi;
+    }
+  } else {
+    let gasMile = rand(85, 120);
+    while (gasMile < n.miles - 30) {
+      makeStop('gas', Math.round(gasMile * segPerMile));
+      gasMile += rand(100, 135);
+    }
   }
   let mechMile = rand(55, 95);
   while (mechMile < n.miles - 30) {
@@ -1843,6 +2154,17 @@ function beginLeg(n) {
         segs[i].sprites.length = 0;                  // nothing grows on a bridge
         segs[i].apronP1 = segs[i].apronP2 = 0;       // no exit ramps mid-river
       }
+      /* big crossings get real steel: truss portals (the Interstate Bridge
+         over the Columbia) or suspension towers (the Bay Bridge) */
+      const style = rv.style || (rv.len >= 0.4 ? 'truss' : null);
+      if (style === 'truss') {
+        for (let i = s0 + 14; i < s1 - 8; i += 20)
+          segs[i].sprites.push({ spr: SPR.truss, offset: 0 });
+      } else if (style === 'suspension') {
+        const span = s1 - s0;
+        for (const f of [0.18, 0.5, 0.82])
+          segs[s0 + Math.round(span * f)].sprites.push({ spr: SPR.suspTower, offset: 0 });
+      }
       const sAt = s0 - Math.round(0.22 * segPerMile);
       if (segs[sAt] && !segs[sAt].water)
         segs[sAt].sprites.push({ spr: drawRiverSign(rv.name), offset: 1.45 });
@@ -1853,6 +2175,14 @@ function beginLeg(n) {
       const at = Math.round(ov.mi * segPerMile);
       if (at < 350 || at > finishSegs - 300 || nearStops(at - 40, at + 40)) continue;
       if (segs[at] && !segs[at].water) segs[at].sprites.push({ spr: SPR.overpass, offset: 0 });
+    }
+
+    /* recognizable landmarks at their true mileposts */
+    for (const lm of n.route.landmarks || []) {
+      const spr = getLandmark(lm.kind);
+      const at = Math.round(lm.mi * segPerMile);
+      if (!spr || !segs[at] || segs[at].water) continue;
+      segs[at].sprites.push({ spr, offset: (lm.side || 1) * (lm.off || 2.5) });
     }
   }
 
@@ -2088,6 +2418,7 @@ function updateDrive(dt) {
       if (atPumps && mphAbs < 4) {
         if (gas) {
           leg.refueling = true;
+          leg.stopLabel = st.label || null;
           if (leg.fuel < 100) {
             leg.fuel = Math.min(100, leg.fuel + 26 * dt);
             leg.lowFuelWarned = leg.fuel < 18;
@@ -2569,7 +2900,7 @@ function drawPlayer(g, W, H, t) {
 const hud = {};
 function bindHud() {
   for (const id of ['speed', 'gear-lo', 'gear-hi', 'fuel-fill', 'radar', 'clock', 'day',
-    'next', 'weather', 'elapsed', 'progress-fill', 'banner', 'limit', 'dmg-fill', 'dmg'])
+    'next', 'weather', 'elev', 'elapsed', 'progress-fill', 'banner', 'limit', 'dmg-fill', 'dmg'])
     hud[id] = document.getElementById('hud-' + id);
   hud.mmTrack = document.getElementById('mm-track');
   hud.mmCar = document.getElementById('mm-car');
@@ -2606,6 +2937,13 @@ function updateHud() {
   hud.next.textContent = `${CITIES[leg.to].name.toUpperCase()} ${milesLeft} MI`;
   const WLBL = { clear: 'CLEAR', rain: 'RAIN', snow: 'SNOW', sleet: 'SLEET', fog: 'FOG' };
   hud.weather.textContent = `${(leg.highway || leg.region.label).toUpperCase()} · ${WLBL[leg.weather]}`;
+  if (leg.route) {
+    const y = findSegment(leg, leg.position + PLAYER_Z).p2.world.y;
+    hud.elev.textContent = `ELEV ${Math.round(y / REAL_ELEV_UNITS + leg.baseElev).toLocaleString('en-US')} FT`;
+    hud.elev.style.display = '';
+  } else {
+    hud.elev.style.display = 'none';
+  }
   hud.elapsed.textContent = fmtDuration(race.clock - race.startClock);
   const progress = clamp(leg.position / leg.finishZ, 0, 1);
   hud['progress-fill'].style.width = (100 * progress).toFixed(2) + '%';
@@ -2619,7 +2957,8 @@ function updateHud() {
   hud.dmg.textContent = Math.round(leg.damage) + '%';
 
   if (leg.refueling) {
-    hud.banner.textContent = leg.fuel >= 99.9 ? 'TANK FULL — ROLL OUT' : 'REFUELING…';
+    hud.banner.textContent = leg.fuel >= 99.9 ? 'TANK FULL — ROLL OUT'
+      : 'REFUELING' + (leg.stopLabel ? ' AT ' + leg.stopLabel.toUpperCase() : '') + '…';
     hud.banner.className = 'hud-banner show ok';
   } else if (leg.repairing) {
     hud.banner.textContent = leg.damage <= 0 ? 'GOOD AS NEW — ROLL OUT' : 'REPAIRING…';
