@@ -58,8 +58,12 @@ photograph, sky-cut so the game's weather shows through) leaving the
 Springs, the Monument Hill summit, Palmer Lake and its hillside star, the
 Castle Rock butte and outlet mall, Blucifer rearing on Peña Boulevard — and
 the real **I-25 / E-470 split**, where E-470 East to the airport is a
-genuine left exit. Miss it and you're headed for Denver on I-225, and
-finding a turnaround costs 12 minutes.
+genuine left exit — and now a genuine choice. Stay on I-25 instead and
+you're on the longer way: through the Tech Center to the signed **I-225
+right exit**, which you must actually take (sail past it and you're headed
+into downtown Denver — a 12-minute turnaround). Both roads are real OSRM
+geometry; the atlas shows the alternate as a dashed line. Your fuel,
+damage and clock carry across the switch.
 | The Yankee Clipper | New York → Boston, I-95 N | ~215 | ~25 min |
 | The Lone Star Shot | Dallas → Houston, I-45 S | ~240 | ~28 min |
 

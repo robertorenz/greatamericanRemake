@@ -146,12 +146,39 @@ const ROUTES = [
       { mi: 80.5, kind: 'bluemustang', side: -1, off: 2.0, name: 'Blue Mustang (Blucifer)' },
     ],
     /* the real I-25 / E-470 split at Lone Tree: E-470 East to DEN is a LEFT
-       exit; staying right puts you on I-25 north toward Denver and I-225 */
+       exit. Staying on I-25 is a real alternative now — the longer way via
+       I-225 (a right exit you must take later). */
     fork: {
-      mi: 52.4, keep: 'left',
-      sign: 'E-470 EAST · DEN AIRPORT', missSign: 'I-25 NORTH · DENVER — I-225',
-      missLabel: 'I-25 north toward Denver & I-225', penaltyMin: 12,
+      mi: 52.4, keep: 'left', branch: 'i225',
+      sign: 'E-470 EAST · DEN AIRPORT', missSign: 'I-25 NORTH · I-225 — LONGER',
+      missLabel: 'I-25 north toward Denver', penaltyMin: 12,
     },
+    branches: [{
+      id: 'i225', name: 'I-225 alternate',
+      highway: 'I-25 · I-225', shield: '225',
+      from: 'cosprings', to: 'denairport', region: 'plains', startHour: 6,
+      blurb: 'branch',
+      a: [-104.8693, 39.5512],                       // the E-470 split
+      via: [
+        [-104.8815, 39.6220],                        // I-25 through the Tech Center
+        [-104.8375, 39.6890],                        // I-225 at Mississippi
+      ],
+      b: [-104.6737, 39.8561],
+      towns: [
+        ['Denver Tech Center', 39.6170, -104.8940],
+        ['Aurora', 39.7294, -104.8319],
+      ],
+      landmarks: [
+        { mi: -5.5, kind: 'bluemustang', side: -1, off: 2.0, name: 'Blue Mustang (Blucifer)' },
+      ],
+      /* the I-25 / I-225 interchange: I-225 north is a RIGHT exit */
+      forkAt: [-104.8850, 39.6238],
+      fork: {
+        keep: 'right',
+        sign: 'I-225 NORTH · DEN AIRPORT', missSign: 'I-25 NORTH · DOWNTOWN DENVER',
+        missLabel: 'I-25 into downtown Denver', penaltyMin: 12,
+      },
+    }],
   },
   {
     id: 'i95-ny-bos',
@@ -315,8 +342,8 @@ async function getJSON(url) {
 
 async function bake(def) {
   console.log(`\n=== ${def.name} (${def.from} → ${def.to}) ===`);
-  const url = `https://router.project-osrm.org/route/v1/driving/` +
-    `${def.a[0]},${def.a[1]};${def.b[0]},${def.b[1]}` +
+  const wayPts = [def.a, ...(def.via || []), def.b].map(p => `${p[0]},${p[1]}`).join(';');
+  const url = `https://router.project-osrm.org/route/v1/driving/${wayPts}` +
     `?overview=full&geometries=geojson`;
   const osrm = await getJSON(url);
   const route = osrm.routes[0];
@@ -525,21 +552,37 @@ async function bake(def) {
   const gaps = fuel.map((f, i) => i ? f.mi - fuel[i - 1].mi : f.mi);
   console.log(`  fuel gaps — max ${Math.max(...gaps, 0).toFixed(0)} mi; named: ${fuel.filter(f => f.name).length}`);
 
+  /* a fork whose milepost is derived from real interchange coordinates */
+  let fork = def.fork ? { ...def.fork } : null;
+  if (fork && def.forkAt) {
+    const { mi } = nearestSampleMi(def.forkAt[1], def.forkAt[0]);
+    fork.mi = +mi.toFixed(1);
+    console.log(`  fork (${fork.sign}) at MP ${fork.mi}, keep ${fork.keep}`);
+  }
+  /* landmarks with negative mi count back from the end */
+  const landmarks = (def.landmarks || []).map(lm =>
+    lm.mi < 0 ? { ...lm, mi: +(miles + lm.mi).toFixed(1) } : lm);
+
   /* display polyline for the atlas: simplified + rounded */
   const geo = rdp(coords, 0.0022).map(([lon, lat]) => [+lon.toFixed(4), +lat.toFixed(4)]);
   console.log(`  geo polyline: ${geo.length} pts`);
 
-  return {
+  const baked = {
     id: def.id, name: def.name, highway: def.highway, shield: def.shield,
     from: def.from, to: def.to, region: def.region, startHour: def.startHour,
     blurb: def.blurb,
     miles, par: Math.round((miles / 95) * 20) / 20,
     towns: towns.map(({ mi, name }) => ({ mi, name })),
     exits, rivers, overpasses, fuel,
-    landmarks: def.landmarks || [],
-    fork: def.fork || null,
+    landmarks,
+    fork,
     curves: smooth, elevFt, elevStep: STEP, geo,
   };
+  if (def.branches) {
+    baked.branches = {};
+    for (const bd of def.branches) baked.branches[bd.id] = await bake(bd);
+  }
+  return baked;
 }
 
 const baked = [];

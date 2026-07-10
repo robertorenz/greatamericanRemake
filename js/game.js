@@ -2040,8 +2040,9 @@ function updateRealMapPanel() {
   const wx = race.forecast[rt.to];
   const li = document.createElement('button');
   li.className = 'leg-option' + (wx !== 'clear' ? ' leg-weather' : '');
+  const forkNote = rt.fork && rt.fork.branch ? ' · two ways in — watch the split' : '';
   li.innerHTML = `<b>Drive ${rt.highway}</b>` +
-    `<span>${rt.miles} real mi · ${REGIONS[rt.region].label} · ${WLABEL[wx]} · time runs 5× real</span>`;
+    `<span>${rt.miles} real mi · ${REGIONS[rt.region].label} · ${WLABEL[wx]} · time runs 5× real${forkNote}</span>`;
   li.onmouseenter = () => { state.mapHover = rt.to; };
   li.onmouseleave = () => { if (state.mapHover === rt.to) state.mapHover = null; };
   li.onclick = () => beginLeg(realLegDef());
@@ -2132,8 +2133,20 @@ function renderRealRouteMap(t) {
     g.textAlign = 'center'; g.fillText(`${Math.abs(lon).toFixed(1)}°W`, x, H - 6);
   }
 
-  /* the real highway: casing + red fill, true shape */
+  /* alternate branches first (the longer way), dashed under the main line */
   g.lineJoin = 'round'; g.lineCap = 'round';
+  if (rt.branches) {
+    for (const k in rt.branches) {
+      const bpts = rt.branches[k].geo.map(P.proj);
+      g.setLineDash([8, 7]);
+      g.beginPath(); bpts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+      g.strokeStyle = '#5b5340'; g.lineWidth = 5; g.stroke();
+      g.strokeStyle = '#8a7a4a'; g.lineWidth = 2.6; g.stroke();
+      g.setLineDash([]);
+    }
+  }
+
+  /* the real highway: casing + red fill, true shape */
   g.beginPath();
   P.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
   g.strokeStyle = '#5b5340'; g.lineWidth = 7.5; g.stroke();
@@ -2208,7 +2221,7 @@ function renderRealRouteMap(t) {
 /* ---------------------------------------------------------- *
  * Leg construction — procedural highway
  * ---------------------------------------------------------- */
-function beginLeg(n) {
+function beginLeg(n, carry) {
   const race = state.race;
   const weather = race.forecast[n.to] || 'clear';
   const region = REGIONS[n.region];
@@ -2236,6 +2249,11 @@ function beginLeg(n) {
     banner: null, bannerT: 0,
     radarDist: Infinity,
   };
+  if (carry) {                       // switching freeways mid-drive: keep the car's state
+    leg.fuel = carry.fuel; leg.damage = carry.damage;
+    leg.pullDir = carry.pullDir; leg.speed = carry.speed;
+    leg.startClock = carry.startClock;
+  }
 
   /* --- road geometry --- */
   const segs = leg.segments;
@@ -2478,6 +2496,7 @@ function beginLeg(n) {
     if (F > 600 && FEND < finishSegs - 400) {
       leg.fork = {
         seg: F, end: FEND, keep: fk.keep, sign: fk.sign, missLabel: fk.missLabel,
+        branchId: fk.branch || null,
         penaltyMin: fk.penaltyMin || 12, warned: false, done: false,
       };
       stopRanges.push([F - 900, FEND + 120]);        // keep hazards & exits clear
@@ -2822,8 +2841,21 @@ function updateDrive(dt) {
     }
     if (!leg.fork.done && fSeg >= leg.fork.end - 8) {
       leg.fork.done = true;
-      const wrongSide = leg.fork.keep === 'left' ? 1 : -1;
-      if (leg.playerX * wrongSide > 0.55) {
+      const otherSide = leg.fork.keep === 'left' ? 1 : -1;
+      const tookOther = leg.playerX * otherSide > 0.55;
+      const br = leg.fork.branchId && leg.route && leg.route.branches &&
+        leg.route.branches[leg.fork.branchId];
+      if (tookOther && br) {
+        /* a real alternate: swap onto the other freeway, car state intact */
+        const carry = {
+          fuel: leg.fuel, damage: leg.damage, pullDir: leg.pullDir,
+          speed: leg.speed, startClock: leg.startClock,
+        };
+        beginLeg({ to: br.to, miles: br.miles, region: br.region, route: br }, carry);
+        setBanner(`NOW ON ${br.highway} — THE LONG WAY ROUND`, 4.5, 'warn');
+        return;                                    // this leg no longer exists
+      }
+      if (tookOther) {
         race.clock += leg.fork.penaltyMin * 60;
         leg.speed = 0; leg.playerX = 0;
         showModal({
