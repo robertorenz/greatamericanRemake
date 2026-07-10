@@ -1,9 +1,20 @@
 # The Great American Cross-Country Road Race — Remake
 
-A browser remake of the 1985 Activision Commodore 64 classic by Alex DeMeo.
-Pure HTML5 Canvas + vanilla JavaScript — no build step, no dependencies.
+A browser remake of the 1985 Activision Commodore 64 classic by Alex DeMeo —
+plus **Real Routes**: drive genuine US interstates (Portland→Seattle,
+LA→Las Vegas, SF→LA) rebuilt from real map data, with real curves, grades,
+exits, bridges, gas stations and landmarks, at 5× real time.
 
-**To play: open `index.html` in any modern browser.**
+Pure HTML5 Canvas + vanilla JavaScript — no build step, no dependencies,
+no asset files. All art is drawn procedurally; all audio is synthesized.
+
+## Quick start
+
+```
+git clone https://github.com/robertorenz/greatamericanRemake.git
+```
+
+Then open `index.html` in any modern browser. That's it — nothing to install.
 
 ## The game
 
@@ -146,6 +157,21 @@ tools/bake-routes.mjs fetches real road geometry + elevation and bakes js/routes
 
 All art is drawn procedurally on offscreen canvases; all audio is synthesized
 with WebAudio. There are no asset files.
+
+## Data & credits
+
+Real-route data in `js/routes.js` is derived from:
+
+- **[OpenStreetMap](https://www.openstreetmap.org/copyright)** contributors
+  (© OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/)) —
+  road geometry via the [OSRM](https://project-osrm.org/) demo server, plus
+  exits, bridges, waterways and gas stations via the
+  [Overpass API](https://overpass-api.de/).
+- **[Open-Meteo](https://open-meteo.com/)** elevation API
+  (Copernicus DEM GLO-90, © European Union).
+
+Station and place names appear as factual map data. Re-bake with
+`node tools/bake-routes.mjs` (needs internet).
 
 ---
 
