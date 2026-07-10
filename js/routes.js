@@ -57,6 +57,498 @@ const REAL_ROUTES = [
     "name": "Federal Way"
    }
   ],
+  "exits": [
+   {
+    "mi": 2.5,
+    "ref": "302B",
+    "name": ""
+   },
+   {
+    "mi": 4.5,
+    "ref": "305B",
+    "name": ""
+   },
+   {
+    "mi": 6.5,
+    "ref": "307",
+    "name": ""
+   },
+   {
+    "mi": 8.75,
+    "ref": "1C",
+    "name": ""
+   },
+   {
+    "mi": 11.25,
+    "ref": "4",
+    "name": ""
+   },
+   {
+    "mi": 13.25,
+    "ref": "5",
+    "name": ""
+   },
+   {
+    "mi": 18.25,
+    "ref": "11",
+    "name": ""
+   },
+   {
+    "mi": 21.25,
+    "ref": "14",
+    "name": ""
+   },
+   {
+    "mi": 24.5,
+    "ref": "16",
+    "name": ""
+   },
+   {
+    "mi": 28.25,
+    "ref": "21",
+    "name": ""
+   },
+   {
+    "mi": 34.75,
+    "ref": "27",
+    "name": ""
+   },
+   {
+    "mi": 37,
+    "ref": "30",
+    "name": ""
+   },
+   {
+    "mi": 44.75,
+    "ref": "36A-B",
+    "name": ""
+   },
+   {
+    "mi": 47,
+    "ref": "39",
+    "name": ""
+   },
+   {
+    "mi": 49.75,
+    "ref": "42",
+    "name": ""
+   },
+   {
+    "mi": 53.25,
+    "ref": "46",
+    "name": ""
+   },
+   {
+    "mi": 55.75,
+    "ref": "48",
+    "name": ""
+   },
+   {
+    "mi": 59.75,
+    "ref": "52",
+    "name": ""
+   },
+   {
+    "mi": 66.75,
+    "ref": "59",
+    "name": ""
+   },
+   {
+    "mi": 70.5,
+    "ref": "63",
+    "name": ""
+   },
+   {
+    "mi": 75.5,
+    "ref": "68",
+    "name": ""
+   },
+   {
+    "mi": 80,
+    "ref": "72",
+    "name": ""
+   },
+   {
+    "mi": 82.5,
+    "ref": "74",
+    "name": ""
+   },
+   {
+    "mi": 85,
+    "ref": "77",
+    "name": ""
+   },
+   {
+    "mi": 88.25,
+    "ref": "81",
+    "name": ""
+   },
+   {
+    "mi": 90.5,
+    "ref": "82",
+    "name": ""
+   },
+   {
+    "mi": 95.5,
+    "ref": "88",
+    "name": ""
+   },
+   {
+    "mi": 102.25,
+    "ref": "95",
+    "name": ""
+   },
+   {
+    "mi": 106.25,
+    "ref": "99",
+    "name": ""
+   },
+   {
+    "mi": 108.25,
+    "ref": "101",
+    "name": ""
+   },
+   {
+    "mi": 110.5,
+    "ref": "102",
+    "name": ""
+   },
+   {
+    "mi": 113.25,
+    "ref": "105B",
+    "name": ""
+   },
+   {
+    "mi": 115.25,
+    "ref": "108",
+    "name": ""
+   },
+   {
+    "mi": 118.75,
+    "ref": "111",
+    "name": ""
+   },
+   {
+    "mi": 121.25,
+    "ref": "114",
+    "name": ""
+   },
+   {
+    "mi": 123.75,
+    "ref": "116",
+    "name": ""
+   },
+   {
+    "mi": 125.75,
+    "ref": "118",
+    "name": ""
+   },
+   {
+    "mi": 127.75,
+    "ref": "120A-B",
+    "name": ""
+   },
+   {
+    "mi": 129.75,
+    "ref": "122A",
+    "name": ""
+   },
+   {
+    "mi": 132.25,
+    "ref": "124",
+    "name": ""
+   },
+   {
+    "mi": 135.25,
+    "ref": "127",
+    "name": ""
+   },
+   {
+    "mi": 138.5,
+    "ref": "130",
+    "name": ""
+   },
+   {
+    "mi": 141.5,
+    "ref": "133",
+    "name": ""
+   },
+   {
+    "mi": 143.75,
+    "ref": "136",
+    "name": ""
+   },
+   {
+    "mi": 149,
+    "ref": "142A",
+    "name": ""
+   },
+   {
+    "mi": 153.75,
+    "ref": "147",
+    "name": ""
+   },
+   {
+    "mi": 156,
+    "ref": "149",
+    "name": ""
+   },
+   {
+    "mi": 158.75,
+    "ref": "151",
+    "name": ""
+   }
+  ],
+  "rivers": [
+   {
+    "mi": 6.55,
+    "name": "North Portland Harbor",
+    "len": 0.16
+   },
+   {
+    "mi": 7.34,
+    "name": "Columbia River",
+    "len": 0.5
+   },
+   {
+    "mi": 13.72,
+    "name": "Salmon Creek",
+    "len": 0.16
+   },
+   {
+    "mi": 25.7,
+    "name": "East Fork Lewis River",
+    "len": 0.16
+   },
+   {
+    "mi": 27.33,
+    "name": "Lewis River",
+    "len": 0.16
+   },
+   {
+    "mi": 39.21,
+    "name": "Kalama River",
+    "len": 0.16
+   },
+   {
+    "mi": 46.73,
+    "name": "Coweeman River",
+    "len": 0.16
+   },
+   {
+    "mi": 59.14,
+    "name": "Toutle River",
+    "len": 0.16
+   },
+   {
+    "mi": 66.57,
+    "name": "Cowlitz River",
+    "len": 0.5
+   },
+   {
+    "mi": 79.66,
+    "name": "Newaukum River",
+    "len": 0.16
+   },
+   {
+    "mi": 89.71,
+    "name": "Skookumchuck River",
+    "len": 0.16
+   },
+   {
+    "mi": 111.92,
+    "name": "Deschutes River",
+    "len": 0.16
+   },
+   {
+    "mi": 122.26,
+    "name": "Nisqually River",
+    "len": 0.16
+   },
+   {
+    "mi": 142.66,
+    "name": "Puyallup River",
+    "len": 0.16
+   }
+  ],
+  "overpasses": [
+   {
+    "mi": 2,
+    "name": ""
+   },
+   {
+    "mi": 3.14,
+    "name": "North Alberta Street"
+   },
+   {
+    "mi": 4.4,
+    "name": "North Lombard Street"
+   },
+   {
+    "mi": 8.19,
+    "name": "East Evergreen Boulevard"
+   },
+   {
+    "mi": 9.37,
+    "name": "East 33rd Street"
+   },
+   {
+    "mi": 10.99,
+    "name": "Northeast 63rd Street"
+   },
+   {
+    "mi": 14.33,
+    "name": "Northeast 129th Street"
+   },
+   {
+    "mi": 17.89,
+    "name": "Northeast 199th Street"
+   },
+   {
+    "mi": 19,
+    "name": ""
+   },
+   {
+    "mi": 21.52,
+    "name": "Pioneer Street"
+   },
+   {
+    "mi": 24.14,
+    "name": "Northwest 319th Street"
+   },
+   {
+    "mi": 37.99,
+    "name": "Oak Street"
+   },
+   {
+    "mi": 47.78,
+    "name": "Mount Brynion Street"
+   },
+   {
+    "mi": 50.06,
+    "name": "Lexington Bridge Drive"
+   },
+   {
+    "mi": 53.54,
+    "name": "Headquarters Road"
+   },
+   {
+    "mi": 56.57,
+    "name": "Powell Road"
+   },
+   {
+    "mi": 60.06,
+    "name": "Barnes Drive"
+   },
+   {
+    "mi": 64.74,
+    "name": "Rogers Road"
+   },
+   {
+    "mi": 68.32,
+    "name": "Toledo-Vader Road"
+   },
+   {
+    "mi": 70.82,
+    "name": ""
+   },
+   {
+    "mi": 73.78,
+    "name": "Park Road"
+   },
+   {
+    "mi": 75.82,
+    "name": ""
+   },
+   {
+    "mi": 78.45,
+    "name": "Main Avenue"
+   },
+   {
+    "mi": 82.11,
+    "name": "Labree Road"
+   },
+   {
+    "mi": 83.96,
+    "name": "Southwest Parkland Drive"
+   },
+   {
+    "mi": 85.37,
+    "name": "West Main Street"
+   },
+   {
+    "mi": 86.48,
+    "name": "Northwest Chamber of Commerce "
+   },
+   {
+    "mi": 88.73,
+    "name": "Airport Road Overpass"
+   },
+   {
+    "mi": 93.73,
+    "name": "216th Avenue Southwest"
+   },
+   {
+    "mi": 95.74,
+    "name": ""
+   },
+   {
+    "mi": 97.21,
+    "name": "183rd Avenue Southwest"
+   },
+   {
+    "mi": 104.59,
+    "name": "113th Avenue Southwest"
+   },
+   {
+    "mi": 106.65,
+    "name": "93rd Avenue Southwest"
+   },
+   {
+    "mi": 108.67,
+    "name": "Tumwater Boulevard"
+   },
+   {
+    "mi": 110.16,
+    "name": "Trosper Road Southwest"
+   },
+   {
+    "mi": 111.36,
+    "name": "Custer Way Southwest"
+   },
+   {
+    "mi": 113.05,
+    "name": "Eastside Street Southeast"
+   },
+   {
+    "mi": 115.75,
+    "name": "Sleater Kinney Road Southeast"
+   },
+   {
+    "mi": 117.76,
+    "name": "Carpenter Road Northeast"
+   },
+   {
+    "mi": 119.29,
+    "name": "Marvin Road Northeast"
+   },
+   {
+    "mi": 120.43,
+    "name": "Meridian Road Northeast"
+   },
+   {
+    "mi": 124.04,
+    "name": "Mounts Road Southwest"
+   },
+   {
+    "mi": 125.29,
+    "name": "Center Drive"
+   },
+   {
+    "mi": 129.98,
+    "name": "Freedom Way"
+   }
+  ],
   "curves": [
    68,
    21,
@@ -807,6 +1299,458 @@ const REAL_ROUTES = [
    {
     "mi": 239,
     "name": "Jean"
+   }
+  ],
+  "exits": [
+   {
+    "mi": 2.75,
+    "ref": "19B",
+    "name": ""
+   },
+   {
+    "mi": 4.75,
+    "ref": "21",
+    "name": ""
+   },
+   {
+    "mi": 6.75,
+    "ref": "23A",
+    "name": ""
+   },
+   {
+    "mi": 9,
+    "ref": "25A",
+    "name": ""
+   },
+   {
+    "mi": 12.5,
+    "ref": "29A",
+    "name": ""
+   },
+   {
+    "mi": 14.5,
+    "ref": "31B",
+    "name": ""
+   },
+   {
+    "mi": 16.75,
+    "ref": "33",
+    "name": ""
+   },
+   {
+    "mi": 19.75,
+    "ref": "36",
+    "name": ""
+   },
+   {
+    "mi": 21.75,
+    "ref": "37B",
+    "name": ""
+   },
+   {
+    "mi": 23.75,
+    "ref": "40",
+    "name": ""
+   },
+   {
+    "mi": 25.75,
+    "ref": "42B",
+    "name": ""
+   },
+   {
+    "mi": 27.75,
+    "ref": "44",
+    "name": ""
+   },
+   {
+    "mi": 31,
+    "ref": "47",
+    "name": ""
+   },
+   {
+    "mi": 33.75,
+    "ref": "50",
+    "name": ""
+   },
+   {
+    "mi": 36.75,
+    "ref": "53",
+    "name": ""
+   },
+   {
+    "mi": 39.5,
+    "ref": "56",
+    "name": ""
+   },
+   {
+    "mi": 42,
+    "ref": "109B",
+    "name": ""
+   },
+   {
+    "mi": 44.25,
+    "ref": "112",
+    "name": ""
+   },
+   {
+    "mi": 46.25,
+    "ref": "113",
+    "name": ""
+   },
+   {
+    "mi": 48.75,
+    "ref": "116",
+    "name": ""
+   },
+   {
+    "mi": 51.75,
+    "ref": "119",
+    "name": ""
+   },
+   {
+    "mi": 53.75,
+    "ref": "122",
+    "name": ""
+   },
+   {
+    "mi": 56.5,
+    "ref": "124",
+    "name": ""
+   },
+   {
+    "mi": 61.5,
+    "ref": "129",
+    "name": ""
+   },
+   {
+    "mi": 68.25,
+    "ref": "138",
+    "name": ""
+   },
+   {
+    "mi": 70.75,
+    "ref": "140",
+    "name": ""
+   },
+   {
+    "mi": 73.75,
+    "ref": "143",
+    "name": ""
+   },
+   {
+    "mi": 77.25,
+    "ref": "147",
+    "name": ""
+   },
+   {
+    "mi": 80.75,
+    "ref": "150",
+    "name": ""
+   },
+   {
+    "mi": 83,
+    "ref": "153A",
+    "name": ""
+   },
+   {
+    "mi": 87.75,
+    "ref": "157",
+    "name": ""
+   },
+   {
+    "mi": 91.5,
+    "ref": "161",
+    "name": ""
+   },
+   {
+    "mi": 95.75,
+    "ref": "165",
+    "name": ""
+   },
+   {
+    "mi": 100.5,
+    "ref": "169",
+    "name": ""
+   },
+   {
+    "mi": 108.5,
+    "ref": "178",
+    "name": ""
+   },
+   {
+    "mi": 110.5,
+    "ref": "179",
+    "name": ""
+   },
+   {
+    "mi": 113.25,
+    "ref": "183",
+    "name": ""
+   },
+   {
+    "mi": 117.25,
+    "ref": "186",
+    "name": ""
+   },
+   {
+    "mi": 119.25,
+    "ref": "189",
+    "name": ""
+   },
+   {
+    "mi": 121.5,
+    "ref": "191",
+    "name": ""
+   },
+   {
+    "mi": 126,
+    "ref": "196",
+    "name": ""
+   },
+   {
+    "mi": 128.75,
+    "ref": "198",
+    "name": ""
+   },
+   {
+    "mi": 136,
+    "ref": "206",
+    "name": ""
+   },
+   {
+    "mi": 143.25,
+    "ref": "213",
+    "name": ""
+   },
+   {
+    "mi": 147,
+    "ref": "217",
+    "name": ""
+   },
+   {
+    "mi": 151.25,
+    "ref": "221",
+    "name": ""
+   },
+   {
+    "mi": 160,
+    "ref": "230",
+    "name": ""
+   },
+   {
+    "mi": 164.5,
+    "ref": "233",
+    "name": ""
+   }
+  ],
+  "rivers": [
+   {
+    "mi": 11.66,
+    "name": "Rio Hondo",
+    "len": 0.16
+   },
+   {
+    "mi": 14.34,
+    "name": "San Gabriel River",
+    "len": 0.16
+   },
+   {
+    "mi": 52.51,
+    "name": "Lytle Creek",
+    "len": 0.16
+   },
+   {
+    "mi": 55.35,
+    "name": "Cajon Wash",
+    "len": 0.16
+   },
+   {
+    "mi": 74.31,
+    "name": "California Aqueduct",
+    "len": 0.16
+   },
+   {
+    "mi": 83.87,
+    "name": "Mojave River",
+    "len": 0.16
+   }
+  ],
+  "overpasses": [
+   {
+    "mi": 2.02,
+    "name": "North State Street"
+   },
+   {
+    "mi": 4.83,
+    "name": ""
+   },
+   {
+    "mi": 7.78,
+    "name": "Almansor Street Overpass"
+   },
+   {
+    "mi": 14.99,
+    "name": "Athol Street"
+   },
+   {
+    "mi": 21.44,
+    "name": "South Barranca Avenue"
+   },
+   {
+    "mi": 25.87,
+    "name": ""
+   },
+   {
+    "mi": 27.08,
+    "name": "Fairplex Drive"
+   },
+   {
+    "mi": 34.6,
+    "name": "South San Antonio Avenue"
+   },
+   {
+    "mi": 37.77,
+    "name": "North Vineyard Avenue"
+   },
+   {
+    "mi": 39.83,
+    "name": "Haven Avenue"
+   },
+   {
+    "mi": 47.31,
+    "name": ""
+   },
+   {
+    "mi": 48.82,
+    "name": "Beech Avenue"
+   },
+   {
+    "mi": 50.25,
+    "name": "Duncan Canyon Road"
+   },
+   {
+    "mi": 63.16,
+    "name": ""
+   },
+   {
+    "mi": 68.57,
+    "name": "Oak Hill Road"
+   },
+   {
+    "mi": 70.34,
+    "name": "Ranchero Road"
+   },
+   {
+    "mi": 71.75,
+    "name": ""
+   },
+   {
+    "mi": 73.97,
+    "name": "Main Street"
+   },
+   {
+    "mi": 77.56,
+    "name": "Bear Valley Road"
+   },
+   {
+    "mi": 78.76,
+    "name": "Nisqualli Road"
+   },
+   {
+    "mi": 80.47,
+    "name": "Palmdale Road"
+   },
+   {
+    "mi": 81.99,
+    "name": "Mojave Drive"
+   },
+   {
+    "mi": 84.37,
+    "name": "Stoddard Wells Road"
+   },
+   {
+    "mi": 89.2,
+    "name": "Quarry Road"
+   },
+   {
+    "mi": 91.8,
+    "name": "Dale Evans Parkway"
+   },
+   {
+    "mi": 95.94,
+    "name": "Wild Wash Road"
+   },
+   {
+    "mi": 100.14,
+    "name": "Hodge Road"
+   },
+   {
+    "mi": 108.78,
+    "name": "Lenwood Road"
+   },
+   {
+    "mi": 113.52,
+    "name": "Barstow Road"
+   },
+   {
+    "mi": 114.93,
+    "name": "East Main Street"
+   },
+   {
+    "mi": 116.87,
+    "name": ""
+   },
+   {
+    "mi": 119.56,
+    "name": "Fort Irwin Road"
+   },
+   {
+    "mi": 124.61,
+    "name": "Calico Road"
+   },
+   {
+    "mi": 126.34,
+    "name": "East Yermo Road"
+   },
+   {
+    "mi": 128.44,
+    "name": "Minneola Road"
+   },
+   {
+    "mi": 131.76,
+    "name": "Hacienda Road"
+   },
+   {
+    "mi": 136.35,
+    "name": "Harvard Road"
+   },
+   {
+    "mi": 139.44,
+    "name": "Alvord Mountain Road"
+   },
+   {
+    "mi": 143.57,
+    "name": "Field Road"
+   },
+   {
+    "mi": 151.53,
+    "name": "Afton Canyon Road"
+   },
+   {
+    "mi": 164.15,
+    "name": "Rasor Road"
+   },
+   {
+    "mi": 170.1,
+    "name": "Zzyzx Road"
+   },
+   {
+    "mi": 176.51,
+    "name": "Kelbaker Road"
+   },
+   {
+    "mi": 178.41,
+    "name": ""
    }
   ],
   "curves": [
@@ -1761,6 +2705,493 @@ const REAL_ROUTES = [
    {
     "mi": 360,
     "name": "San Fernando"
+   }
+  ],
+  "exits": [
+   {
+    "mi": 4.25,
+    "ref": "4A",
+    "name": ""
+   },
+   {
+    "mi": 7.25,
+    "ref": "8A",
+    "name": ""
+   },
+   {
+    "mi": 9.5,
+    "ref": "19B",
+    "name": ""
+   },
+   {
+    "mi": 12,
+    "ref": "22A",
+    "name": ""
+   },
+   {
+    "mi": 14.25,
+    "ref": "24",
+    "name": ""
+   },
+   {
+    "mi": 16.25,
+    "ref": "26A",
+    "name": ""
+   },
+   {
+    "mi": 19.25,
+    "ref": "29B",
+    "name": ""
+   },
+   {
+    "mi": 22.25,
+    "ref": "32",
+    "name": ""
+   },
+   {
+    "mi": 24.75,
+    "ref": "34",
+    "name": ""
+   },
+   {
+    "mi": 28.5,
+    "ref": "39",
+    "name": ""
+   },
+   {
+    "mi": 33.5,
+    "ref": "44A",
+    "name": ""
+   },
+   {
+    "mi": 35.5,
+    "ref": "45",
+    "name": ""
+   },
+   {
+    "mi": 42.25,
+    "ref": "52",
+    "name": ""
+   },
+   {
+    "mi": 44.75,
+    "ref": "54",
+    "name": ""
+   },
+   {
+    "mi": 46.75,
+    "ref": "57",
+    "name": ""
+   },
+   {
+    "mi": 49,
+    "ref": "59",
+    "name": ""
+   },
+   {
+    "mi": 53.25,
+    "ref": "63",
+    "name": ""
+   },
+   {
+    "mi": 56.75,
+    "ref": "67",
+    "name": ""
+   },
+   {
+    "mi": 62.5,
+    "ref": "72",
+    "name": ""
+   },
+   {
+    "mi": 65.25,
+    "ref": "76",
+    "name": ""
+   },
+   {
+    "mi": 71,
+    "ref": "446",
+    "name": ""
+   },
+   {
+    "mi": 76,
+    "ref": "441",
+    "name": ""
+   },
+   {
+    "mi": 83.5,
+    "ref": "434",
+    "name": ""
+   },
+   {
+    "mi": 88.25,
+    "ref": "428",
+    "name": ""
+   },
+   {
+    "mi": 93.5,
+    "ref": "423",
+    "name": ""
+   },
+   {
+    "mi": 99,
+    "ref": "418",
+    "name": ""
+   },
+   {
+    "mi": 110,
+    "ref": "407",
+    "name": ""
+   },
+   {
+    "mi": 125.25,
+    "ref": "391",
+    "name": ""
+   },
+   {
+    "mi": 130.75,
+    "ref": "386",
+    "name": ""
+   },
+   {
+    "mi": 137.5,
+    "ref": "379",
+    "name": ""
+   },
+   {
+    "mi": 145,
+    "ref": "372",
+    "name": ""
+   },
+   {
+    "mi": 151.75,
+    "ref": "365",
+    "name": ""
+   },
+   {
+    "mi": 159.25,
+    "ref": "357",
+    "name": ""
+   },
+   {
+    "mi": 167.75,
+    "ref": "349",
+    "name": ""
+   },
+   {
+    "mi": 179.75,
+    "ref": "337",
+    "name": ""
+   },
+   {
+    "mi": 182.75,
+    "ref": "334",
+    "name": ""
+   },
+   {
+    "mi": 192.75,
+    "ref": "325",
+    "name": ""
+   },
+   {
+    "mi": 197.5,
+    "ref": "319",
+    "name": ""
+   },
+   {
+    "mi": 207.75,
+    "ref": "309",
+    "name": ""
+   },
+   {
+    "mi": 212,
+    "ref": "305",
+    "name": ""
+   },
+   {
+    "mi": 229,
+    "ref": "288",
+    "name": ""
+   },
+   {
+    "mi": 238.25,
+    "ref": "278",
+    "name": ""
+   },
+   {
+    "mi": 248.75,
+    "ref": "268",
+    "name": ""
+   },
+   {
+    "mi": 253.5,
+    "ref": "263",
+    "name": ""
+   },
+   {
+    "mi": 259.25,
+    "ref": "257",
+    "name": ""
+   },
+   {
+    "mi": 263.75,
+    "ref": "253",
+    "name": ""
+   },
+   {
+    "mi": 270.25,
+    "ref": "246",
+    "name": ""
+   },
+   {
+    "mi": 272.5,
+    "ref": "244",
+    "name": ""
+   }
+  ],
+  "rivers": [
+   {
+    "mi": 34.54,
+    "name": "Alamo Canal",
+    "len": 0.16
+   },
+   {
+    "mi": 62.6,
+    "name": "Corral Hollow Creek",
+    "len": 0.16
+   },
+   {
+    "mi": 92.7,
+    "name": "California Aqueduct",
+    "len": 0.16
+   },
+   {
+    "mi": 113.19,
+    "name": "California Aqueduct",
+    "len": 0.16
+   },
+   {
+    "mi": 181.5,
+    "name": "Coalinga Canal",
+    "len": 0.16
+   },
+   {
+    "mi": 209.68,
+    "name": "California Aqueduct",
+    "len": 0.16
+   },
+   {
+    "mi": 240.05,
+    "name": "West Side Canal",
+    "len": 0.16
+   },
+   {
+    "mi": 266.44,
+    "name": "Cross Valley Canal",
+    "len": 0.16
+   },
+   {
+    "mi": 269.62,
+    "name": "Kern River",
+    "len": 0.16
+   },
+   {
+    "mi": 299.12,
+    "name": "California Aqueduct",
+    "len": 0.16
+   },
+   {
+    "mi": 346.64,
+    "name": "Santa Clara River",
+    "len": 0.16
+   },
+   {
+    "mi": 361,
+    "name": "Pacoima Wash",
+    "len": 0.16
+   },
+   {
+    "mi": 370.73,
+    "name": "Los Angeles River",
+    "len": 0.16
+   }
+  ],
+  "overpasses": [
+   {
+    "mi": 2.1,
+    "name": ""
+   },
+   {
+    "mi": 7.73,
+    "name": ""
+   },
+   {
+    "mi": 10.02,
+    "name": ""
+   },
+   {
+    "mi": 11.16,
+    "name": "Chetwood Street"
+   },
+   {
+    "mi": 12.73,
+    "name": "13th Avenue"
+   },
+   {
+    "mi": 14.44,
+    "name": "35th Avenue"
+   },
+   {
+    "mi": 17.91,
+    "name": "Fontaine Overpass"
+   },
+   {
+    "mi": 21.3,
+    "name": "Delane Drive"
+   },
+   {
+    "mi": 22.41,
+    "name": "150th Avenue"
+   },
+   {
+    "mi": 28.46,
+    "name": "Sunnyslope Avenue"
+   },
+   {
+    "mi": 35.25,
+    "name": "Dougherty Road"
+   },
+   {
+    "mi": 37.15,
+    "name": "Santa Rita Road"
+   },
+   {
+    "mi": 38.39,
+    "name": "Fallon Road"
+   },
+   {
+    "mi": 40.11,
+    "name": "Airway Boulevard"
+   },
+   {
+    "mi": 41.91,
+    "name": "Portola Avenue"
+   },
+   {
+    "mi": 43.55,
+    "name": "Las Colinas Road"
+   },
+   {
+    "mi": 45.4,
+    "name": "South Vasco Road"
+   },
+   {
+    "mi": 49.13,
+    "name": "Carroll Road"
+   },
+   {
+    "mi": 56.95,
+    "name": "Mountain House Parkway"
+   },
+   {
+    "mi": 63.93,
+    "name": "South Tracy Boulevard"
+   },
+   {
+    "mi": 66.46,
+    "name": "South Chrisman Road"
+   },
+   {
+    "mi": 69.07,
+    "name": "Bird Road"
+   },
+   {
+    "mi": 89.74,
+    "name": "Davis Road"
+   },
+   {
+    "mi": 93.69,
+    "name": "Stuhr Road"
+   },
+   {
+    "mi": 98.32,
+    "name": "Pete Miller Road"
+   },
+   {
+    "mi": 101.34,
+    "name": "Taglio Road"
+   },
+   {
+    "mi": 103.45,
+    "name": "Cottonwood Road"
+   },
+   {
+    "mi": 105.72,
+    "name": "Butts Road"
+   },
+   {
+    "mi": 107.87,
+    "name": "Whitworth Road"
+   },
+   {
+    "mi": 109.13,
+    "name": "McCabe Road"
+   },
+   {
+    "mi": 110.32,
+    "name": "West Henry Miller Avenue"
+   },
+   {
+    "mi": 119.71,
+    "name": "Canyon Road"
+   },
+   {
+    "mi": 122.03,
+    "name": "Arburua Road"
+   },
+   {
+    "mi": 125.43,
+    "name": "Mercey Springs Road"
+   },
+   {
+    "mi": 132.08,
+    "name": "West Nees Avenue"
+   },
+   {
+    "mi": 133.25,
+    "name": ""
+   },
+   {
+    "mi": 137.79,
+    "name": "West Shields Avenue"
+   },
+   {
+    "mi": 139.18,
+    "name": ""
+   },
+   {
+    "mi": 142.31,
+    "name": "West California Avenue"
+   },
+   {
+    "mi": 145.15,
+    "name": "South Russell Avenue"
+   },
+   {
+    "mi": 148.89,
+    "name": "Panoche Road"
+   },
+   {
+    "mi": 152.08,
+    "name": "West Manning Avenue"
+   },
+   {
+    "mi": 154.72,
+    "name": "South Hudson Avenue"
+   },
+   {
+    "mi": 157.23,
+    "name": "West Mountain View Avenue"
    }
   ],
   "curves": [

@@ -39,6 +39,19 @@ towns at their true mileposts.
   Portland run takes about 20 real minutes flat out instead of 3 hours.
   The speedometer stays honest: drive at 100 mph and you cover 100 real
   miles per game hour.
+- **Real bridges** — the road becomes a bridge deck (water, concrete curbs,
+  railings) at every real river crossing, each announced by a name sign:
+  the Columbia, the Cowlitz, the Nisqually, the Mojave, the Kern, the
+  California Aqueduct… all at their true mileposts.
+- **Real numbered exits** — actual `motorway_junction` data: green EXIT
+  signs with the real exit numbers, an advance sign a mile out, and a
+  ramp that forks off the shoulder (decorative — the race stays on the
+  interstate).
+- **Real overpasses** — side roads that genuinely bridge the interstate
+  appear as concrete overpasses you drive under.
+- **Real towns feel like towns** — houses and commercial blocks build up
+  within ~1.3 miles of each real town, plus a water tower carrying the
+  town's name.
 - The road atlas shows the **true shape of the route** — the Columbia
   crossing, the Cajon Pass switchbacks, the Grapevine — with town mileposts,
   the interstate shield and a scale bar.

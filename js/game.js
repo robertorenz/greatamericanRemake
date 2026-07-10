@@ -561,6 +561,110 @@ function drawDistanceSign(rows) {
   return { c, worldW: 2100 };
 }
 
+/* Real numbered exit sign: EXIT tab + destination, advance ("1 MILE") or arrow */
+function drawRealExitSign(ref, dest, bottom) {
+  const c = mkCanvas(320, 252), g = c.getContext('2d');
+  px(g, 58, 168, 11, 84, '#8a8f96'); px(g, 251, 168, 11, 84, '#8a8f96');
+  if (ref) {                                        // exit-number tab, top right
+    px(g, 176, 0, 136, 36, '#12633f');
+    g.strokeStyle = '#f2f0e8'; g.lineWidth = 3; g.strokeRect(179, 3, 130, 30);
+    g.fillStyle = '#f2f0e8'; g.font = 'bold 21px "Arial Narrow", Arial'; g.textAlign = 'center';
+    g.fillText('EXIT ' + ref, 244, 26);
+  }
+  px(g, 8, 38, 304, 130, '#12633f');
+  g.strokeStyle = '#f2f0e8'; g.lineWidth = 4; g.strokeRect(12, 42, 296, 122);
+  g.fillStyle = '#f2f0e8'; g.textAlign = 'center';
+  g.font = 'bold 26px "Arial Narrow", Arial';
+  const label = dest || (ref ? 'EXIT ' + ref : 'EXIT');
+  g.fillText(label.toUpperCase(), 160, dest ? 84 : 96, 276);
+  if (bottom === 'arrow') {
+    g.beginPath(); g.moveTo(120, 130); g.lineTo(178, 130); g.lineTo(178, 118);
+    g.lineTo(210, 138); g.lineTo(178, 158); g.lineTo(178, 146); g.lineTo(120, 146);
+    g.closePath(); g.fill();
+  } else {
+    g.font = 'bold 24px "Arial Narrow", Arial';
+    g.fillText(bottom, 160, 144, 276);
+  }
+  return { c, worldW: 1900 };
+}
+
+/* River / water crossing name sign */
+function drawRiverSign(name) {
+  const c = mkCanvas(340, 150), g = c.getContext('2d');
+  px(g, 62, 74, 10, 76, '#8a8f96'); px(g, 268, 74, 10, 76, '#8a8f96');
+  px(g, 8, 8, 324, 66, '#12633f');
+  g.strokeStyle = '#f2f0e8'; g.lineWidth = 4; g.strokeRect(12, 12, 316, 58);
+  g.fillStyle = '#f2f0e8'; g.textAlign = 'center';
+  g.font = 'bold 26px "Arial Narrow", Arial';
+  g.fillText(name.toUpperCase(), 170, 50, 296);
+  return { c, worldW: 1600 };
+}
+
+/* Concrete overpass carrying a side road across the interstate.
+   Center-bottom is transparent — the player drives through the gap. */
+function drawOverpass() {
+  const c = mkCanvas(760, 260), g = c.getContext('2d');
+  px(g, 0, 6, 760, 14, '#7d7970');                    // guardrail band
+  for (let x = 6; x < 760; x += 26) px(g, x, 2, 4, 18, '#8d897e');
+  px(g, 0, 20, 760, 34, '#a09a8b');                   // deck
+  px(g, 0, 54, 760, 10, '#6e6a60');                   // deck shadow edge
+  const pier = (x) => {
+    px(g, x, 64, 40, 196, '#948f82');
+    px(g, x, 64, 8, 196, '#7d7970');                  // shading
+    px(g, x - 8, 64, 56, 12, '#847f73');              // cap
+  };
+  pier(216); pier(504);
+  return { c, worldW: 16500 };
+}
+
+/* Small-town water tower with the town's name on the tank */
+function drawWaterTower(name) {
+  const c = mkCanvas(300, 330), g = c.getContext('2d');
+  g.strokeStyle = '#7a8088'; g.lineWidth = 7;
+  g.beginPath(); g.moveTo(96, 128); g.lineTo(66, 330); g.stroke();     // legs
+  g.beginPath(); g.moveTo(204, 128); g.lineTo(234, 330); g.stroke();
+  g.beginPath(); g.moveTo(150, 140); g.lineTo(150, 330); g.stroke();
+  g.lineWidth = 4;
+  g.beginPath(); g.moveTo(80, 240); g.lineTo(220, 240); g.stroke();    // brace
+  g.fillStyle = '#c9d2d8';                                             // tank
+  g.beginPath(); g.ellipse(150, 96, 92, 62, 0, 0, 7); g.fill();
+  g.fillStyle = '#aab6be';
+  g.beginPath(); g.ellipse(150, 132, 92, 26, 0, 0, Math.PI); g.fill(); // tank belly
+  g.beginPath(); g.moveTo(112, 46); g.lineTo(150, 16); g.lineTo(188, 46); // roof
+  g.closePath(); g.fillStyle = '#8d979e'; g.fill();
+  g.fillStyle = '#37424c'; g.textAlign = 'center';
+  g.font = 'bold 30px Impact, "Arial Narrow", sans-serif';
+  g.fillText(name.toUpperCase(), 150, 106, 160);
+  return { c, worldW: 2500 };
+}
+
+/* Town-edge houses and small commercial blocks */
+function drawHouse(v) {
+  const c = mkCanvas(280, 170), g = c.getContext('2d');
+  const wall = v ? '#c9c2ae' : '#b7c4c9', roof = v ? '#6e4a3a' : '#4e5a64';
+  px(g, 40, 78, 200, 92, wall);
+  g.fillStyle = roof;
+  g.beginPath(); g.moveTo(22, 82); g.lineTo(140, 18); g.lineTo(258, 82); g.closePath(); g.fill();
+  px(g, 126, 112, 34, 58, '#5a4632');                 // door
+  px(g, 62, 100, 34, 30, '#3f4a56'); px(g, 186, 100, 34, 30, '#3f4a56'); // windows
+  px(g, 58, 96, 42, 4, '#f2f0e8'); px(g, 182, 96, 42, 4, '#f2f0e8');
+  px(g, 200, 30, 18, 40, '#8a5a44');                  // chimney
+  return { c, worldW: 2100 };
+}
+function drawUrbanBlock(v) {
+  const c = mkCanvas(320, 220), g = c.getContext('2d');
+  const wall = v ? '#9a6a50' : '#8f959c', trim = v ? '#7c523c' : '#6f757c';
+  px(g, 20, 30, 280, 190, wall);
+  px(g, 20, 30, 280, 12, trim);
+  px(g, 20, 208, 280, 12, trim);
+  g.fillStyle = '#2e3844';
+  for (let y = 58; y < 150; y += 38)
+    for (let x = 40; x < 280; x += 46) px(g, x, y, 26, 22, '#2e3844');
+  px(g, 36, 162, 248, 40, '#d8d2c0');                 // storefront
+  px(g, 48, 168, 90, 28, '#3f4a56'); px(g, 182, 168, 90, 28, '#3f4a56');
+  return { c, worldW: 2700 };
+}
+
 function drawStation() {
   const c = mkCanvas(300, 170), g = c.getContext('2d');
   px(g, 24, 30, 252, 16, '#e8e2d2');                  // canopy
@@ -930,6 +1034,8 @@ function buildSprites() {
   SPR.msvcNextR = drawServiceSign('MECHANIC', 'NEXT RIGHT', 'wrench');
   SPR.msvcNextL = drawServiceSign('MECHANIC', 'NEXT LEFT', 'wrench');
   SPR.billboards = BILLBOARD_TEXTS.map(t => drawBillboard(t));
+  SPR.overpass = drawOverpass();
+  SPR.urban = [drawHouse(0), drawHouse(1), drawUrbanBlock(0), drawUrbanBlock(1)];
 }
 
 /* ---------------------------------------------------------- *
@@ -1613,15 +1719,27 @@ function beginLeg(n) {
   while (segs.length < finishSegs + 600) addSeg(0, lastY());
   leg.trackLen = segs.length * SEG_LEN;
 
-  /* --- roadside scenery --- */
+  /* --- roadside scenery (real routes turn urban near their real towns) --- */
+  const urbanNear = mi => {
+    if (!n.route) return false;
+    if (mi < 2.2 || mi > n.miles - 2.5) return true;         // city outskirts at each end
+    return n.route.towns.some(tw => Math.abs(tw.mi - mi) < 1.3);
+  };
   let sIdx = randInt(20, 40);
   while (sIdx < finishSegs - 40) {
-    const kind = pick(region.sprites);
-    const spr = kind === 'billboard' ? pick(SPR.billboards) : SPR[kind];
-    const side = Math.random() < 0.5 ? -1 : 1;
-    const off = kind === 'mesa' ? rand(3.6, 6.5) : rand(1.35, 3.0);
-    segs[sIdx].sprites.push({ spr, offset: side * off });
-    sIdx += randInt(6, region === REGIONS.desert ? 26 : 16);
+    if (urbanNear(sIdx / segPerMile)) {
+      const spr = Math.random() < 0.82 ? pick(SPR.urban) : pick(SPR.billboards);
+      const side = Math.random() < 0.5 ? -1 : 1;
+      segs[sIdx].sprites.push({ spr, offset: side * rand(1.4, 2.4) });
+      sIdx += randInt(4, 9);
+    } else {
+      const kind = pick(region.sprites);
+      const spr = kind === 'billboard' ? pick(SPR.billboards) : SPR[kind];
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const off = kind === 'mesa' ? rand(3.6, 6.5) : rand(1.35, 3.0);
+      segs[sIdx].sprites.push({ spr, offset: side * off });
+      sIdx += randInt(6, region === REGIONS.desert ? 26 : 16);
+    }
   }
 
   /* --- real-route town mileage signs (green interstate guide signs) --- */
@@ -1636,6 +1754,10 @@ function beginLeg(n) {
       rows.push([destName, n.miles - signMi]);
       const at = Math.round(signMi * segPerMile);
       if (segs[at]) segs[at].sprites.push({ spr: drawDistanceSign(rows), offset: 1.55 });
+      /* the town's water tower, standing off in the fields */
+      const twAt = Math.round((towns[k].mi + 0.3) * segPerMile);
+      if (segs[twAt] && twAt < finishSegs - 200)
+        segs[twAt].sprites.push({ spr: drawWaterTower(towns[k].name), offset: (k % 2 ? 1 : -1) * rand(2.5, 3.2) });
     }
     // periodic reassurance signs between towns: "SEATTLE 120"
     for (let mi = 20; mi < n.miles - 8; mi += 25) {
@@ -1691,11 +1813,55 @@ function beginLeg(n) {
     mechMile += rand(110, 150);
   }
 
+  /* --- real infrastructure: numbered exits, river bridges, overpasses --- */
+  if (n.route) {
+    const nearStops = (a, b) => stopRanges.some(r => b > r[0] - 80 && a < r[1] + 80);
+
+    /* real exits — decorative ramps; the race stays on the interstate */
+    for (const ex of n.route.exits || []) {
+      const at = Math.round(ex.mi * segPerMile), rampEnd = at + 90;
+      if (at < 400 || rampEnd > finishSegs - 300 || nearStops(at - 30, rampEnd)) continue;
+      const advAt = at - segPerMile;                 // advance sign one real mile out
+      if (segs[advAt] && !nearStops(advAt - 10, advAt + 10))
+        segs[advAt].sprites.push({ spr: drawRealExitSign(ex.ref, ex.name, '1 MILE'), offset: 1.55 });
+      segs[at - 14].sprites.push({ spr: drawRealExitSign(ex.ref, ex.name, 'arrow'), offset: 1.55 });
+      segs[at + 2].sprites.push({ spr: SPR.exitSignR, offset: 1.5 });
+      for (let i = at; i <= rampEnd && i < segs.length; i++) {
+        const p = 0.8 * (i < at + 30 ? (i - at) / 30 : i > rampEnd - 30 ? (rampEnd - i) / 30 : 1);
+        segs[i].apronP1 = Math.max(segs[i].apronP1 || 0, p);
+        segs[i].apronP2 = Math.max(segs[i].apronP2 || 0, p);
+        segs[i].apronSide = 1;
+      }
+    }
+
+    /* real rivers: the road becomes a bridge deck over water */
+    for (const rv of n.route.rivers || []) {
+      const s0 = Math.round(rv.mi * segPerMile), s1 = Math.round((rv.mi + rv.len) * segPerMile);
+      if (s0 < 300 || s1 > finishSegs - 250 || nearStops(s0 - 100, s1 + 100)) continue;
+      for (let i = s0; i <= s1 && i < segs.length; i++) {
+        segs[i].water = true;
+        segs[i].sprites.length = 0;                  // nothing grows on a bridge
+        segs[i].apronP1 = segs[i].apronP2 = 0;       // no exit ramps mid-river
+      }
+      const sAt = s0 - Math.round(0.22 * segPerMile);
+      if (segs[sAt] && !segs[sAt].water)
+        segs[sAt].sprites.push({ spr: drawRiverSign(rv.name), offset: 1.45 });
+    }
+
+    /* real overpasses: side roads bridging the interstate — drive under them */
+    for (const ov of n.route.overpasses || []) {
+      const at = Math.round(ov.mi * segPerMile);
+      if (at < 350 || at > finishSegs - 300 || nearStops(at - 40, at + 40)) continue;
+      if (segs[at] && !segs[at].water) segs[at].sprites.push({ spr: SPR.overpass, offset: 0 });
+    }
+  }
+
   /* --- potholes & road debris (never inside service zones) --- */
   const hazardCount = Math.round(effMiles / 4);
   let hTries = 0;
   while (leg.hazards.length < hazardCount && hTries++ < hazardCount * 30) {
     const at = randInt(220, finishSegs - 60);
+    if (segs[at].water) continue;                    // no potholes on bridge decks
     if (stopRanges.some(r => at > r[0] - 20 && at < r[1] + 20)) continue;
     const type = Math.random() < 0.55 ? 'pothole' : 'garbage';
     const offset = rand(-0.75, 0.75);
@@ -1710,6 +1876,7 @@ function beginLeg(n) {
   let tries = 0;
   while (leg.cops.length < copCount && tries++ < 200) {
     const seg = randInt(copZone[0], copZone[1]);
+    if (segs[seg].water) continue;                   // cruisers don't park on bridges
     if (leg.cops.some(c => Math.abs(c.seg - seg) < 420)) continue;
     const side = Math.random() < 0.6 ? 1 : -1;
     leg.cops.push({ seg, z: seg * SEG_LEN, side, busted: false });
@@ -2198,6 +2365,10 @@ function renderDrive(t, dt) {
   const roadCols = night ? ['#33343a', '#303138'] : ['#696966', '#646461'];
   const rumbleA = night ? ['#5a574d', '#5c2018'] : region.rumble;
   const laneCol = night ? '#8e8e86' : '#d9d9d2';
+  /* real-route river crossings: water, concrete curbs, pale railings */
+  const waterCols = night ? ['#0e1a26', '#0c1622'] : wet ? ['#46626f', '#415d6a'] : ['#41647e', '#3c5e77'];
+  const bridgeCurb = night ? '#4c4a42' : '#b3ad9e';
+  const railCol = night ? '#6e6a60' : '#e5e2d6';
 
   let maxY = H, x = 0, dx = -(baseSeg.curve * basePercent);
   const camY = playerY + CAM_HEIGHT;
@@ -2220,11 +2391,16 @@ function renderDrive(t, dt) {
     const p1 = seg.p1.screen, p2 = seg.p2.screen;
     const stripe = Math.floor(i / RUMBLE_LEN) % 2;
 
-    poly(g, 0, p1.y, W, p1.y, W, p2.y, 0, p2.y, grass[stripe]);
+    const onBridge = !!seg.water;
+    poly(g, 0, p1.y, W, p1.y, W, p2.y, 0, p2.y, onBridge ? waterCols[stripe] : grass[stripe]);
     const r1 = p1.w / 8, r2 = p2.w / 8;
-    poly(g, p1.x - p1.w - r1, p1.y, p1.x - p1.w, p1.y, p2.x - p2.w, p2.y, p2.x - p2.w - r2, p2.y, rumbleA[stripe]);
-    poly(g, p1.x + p1.w + r1, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x + p2.w + r2, p2.y, rumbleA[stripe]);
+    poly(g, p1.x - p1.w - r1, p1.y, p1.x - p1.w, p1.y, p2.x - p2.w, p2.y, p2.x - p2.w - r2, p2.y, onBridge ? bridgeCurb : rumbleA[stripe]);
+    poly(g, p1.x + p1.w + r1, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x + p2.w + r2, p2.y, onBridge ? bridgeCurb : rumbleA[stripe]);
     poly(g, p1.x - p1.w, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x - p2.w, p2.y, roadCols[stripe]);
+    if (onBridge) {                                  // parapet railings past the curbs
+      poly(g, p1.x - p1.w - r1 * 1.55, p1.y, p1.x - p1.w - r1, p1.y, p2.x - p2.w - r2, p2.y, p2.x - p2.w - r2 * 1.55, p2.y, railCol);
+      poly(g, p1.x + p1.w + r1 * 1.55, p1.y, p1.x + p1.w + r1, p1.y, p2.x + p2.w + r2, p2.y, p2.x + p2.w + r2 * 1.55, p2.y, railCol);
+    }
 
     /* gas-exit apron: extra pavement opening up on the station side */
     const a1 = (seg.apronP1 || 0) * 1.1, a2 = (seg.apronP2 || 0) * 1.1;

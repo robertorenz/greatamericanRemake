@@ -108,6 +108,41 @@ function rdp(pts, eps) {
   return rdp(pts.slice(0, iMax + 1), eps).slice(0, -1).concat(rdp(pts.slice(iMax), eps));
 }
 
+async function overpass(query) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'greatamerican-roadrace-bake/1.0' },
+      body: 'data=' + encodeURIComponent(query),
+    });
+    if (res.ok) return res.json();
+    if ((res.status === 429 || res.status === 504) && attempt < 6) {
+      const wait = 5000 * 2 ** attempt;
+      console.log(`  overpass ${res.status}, retrying in ${wait / 1000}s…`);
+      await new Promise(r => setTimeout(r, wait));
+      continue;
+    }
+    throw new Error(`overpass ${res.status} ${res.statusText}`);
+  }
+}
+
+/* intersection of segments a1-a2 / b1-b2 in [lon,lat] space (lon scaled by kx).
+   Returns fraction along a, or null. */
+function segCross(a1, a2, b1, b2, kx) {
+  const ax = (a2[0] - a1[0]) * kx, ay = a2[1] - a1[1];
+  const bx = (b2[0] - b1[0]) * kx, by = b2[1] - b1[1];
+  const d = ax * by - ay * bx;
+  if (Math.abs(d) < 1e-15) return null;
+  const cx = (b1[0] - a1[0]) * kx, cy = b1[1] - a1[1];
+  const t = (cx * by - cy * bx) / d;
+  const u = (cx * ay - cy * ax) / d;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+  /* crossing angle: reject near-parallel merges (our own ramps) */
+  const ang = Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by)) * 180 / Math.PI;
+  if (Math.min(ang, 180 - ang) < 30) return null;
+  return t;
+}
+
 async function getJSON(url) {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(url, { headers: { 'User-Agent': 'greatamerican-roadrace-bake/1.0' } });
@@ -200,6 +235,98 @@ async function bake(def) {
   }).sort((a, b) => a.mi - b.mi);
   for (const t of towns) console.log(`  MP ${String(t.mi).padStart(3)}  ${t.name}${t.off > 4 ? `  (⚠ ${t.off} mi off-route)` : ''}`);
 
+  /* --- real roadside infrastructure from Overpass (one query per route) --- */
+  const kx = Math.cos(rad((def.a[1] + def.b[1]) / 2));
+  const polyStr = milePts.map(p => `${p[1].toFixed(4)},${p[0].toFixed(4)}`).join(',');
+  const osm = await overpass(
+    `[out:json][timeout:120];(` +
+    `node[highway=motorway_junction](around:130,${polyStr});` +
+    `way[waterway~"^(river|canal)$"][name](around:90,${polyStr});` +
+    `way[bridge][bridge!=no][highway~"^(motorway_link|trunk|trunk_link|primary|primary_link|secondary|tertiary|unclassified|residential)$"](around:45,${polyStr});` +
+    `);out tags geom;`);
+  console.log(`  overpass: ${osm.elements.length} elements`);
+
+  const nearestSampleMi = (lat, lon) => {
+    let best = 0, bd = Infinity;
+    for (let k = 0; k < samples.length; k++) {
+      const d = haversineMi(samples[k], [lon, lat]);
+      if (d < bd) { bd = d; best = k; }
+    }
+    return { mi: best * STEP, d: bd };
+  };
+  /* where does a way's polyline actually cross the route? (null = parallel, not crossing) */
+  const crossingMi = geom => {
+    for (let i = 0; i + 1 < geom.length; i++) {
+      const b1 = [geom[i].lon, geom[i].lat], b2 = [geom[i + 1].lon, geom[i + 1].lat];
+      const lo = Math.min(b1[1], b2[1]) - 0.01, hi = Math.max(b1[1], b2[1]) + 0.01;
+      const lolo = Math.min(b1[0], b2[0]) - 0.01, lohi = Math.max(b1[0], b2[0]) + 0.01;
+      for (let k = 0; k + 1 < samples.length; k++) {
+        const a1 = samples[k], a2 = samples[k + 1];
+        if (a1[1] < lo && a2[1] < lo || a1[1] > hi && a2[1] > hi) continue;
+        if (a1[0] < lolo && a2[0] < lolo || a1[0] > lohi && a2[0] > lohi) continue;
+        const t = segCross(a1, a2, b1, b2, kx);
+        if (t != null) return (k + t) * STEP;
+      }
+    }
+    return null;
+  };
+
+  /* real exits: number + destination, deduped and spaced out */
+  let exits = [];
+  for (const el of osm.elements) {
+    if (el.type !== 'node' || !el.tags || el.tags.highway !== 'motorway_junction') continue;
+    const ref = (el.tags.ref || '').split(';')[0].trim();
+    const dest = (el.tags['exit_to'] || el.tags.name || '').split(';')[0].trim();
+    if (!ref && !dest) continue;
+    const { mi, d } = nearestSampleMi(el.lat, el.lon);
+    if (d > 0.09 || mi < 2.5 || mi > miles - 3) continue;
+    exits.push({ mi: +mi.toFixed(2), ref, name: dest.slice(0, 30) });
+  }
+  exits.sort((a, b) => a.mi - b.mi);
+  const pickedExits = [];
+  for (const ex of exits) {
+    const last = pickedExits[pickedExits.length - 1];
+    if (last && (ex.mi - last.mi < 2.0 || (ex.ref && ex.ref === last.ref))) {
+      if (ex.name && !last.name && ex.ref === last.ref) last.name = ex.name;
+      continue;
+    }
+    pickedExits.push(ex);
+  }
+  exits = pickedExits.slice(0, 48);
+
+  /* real water crossings: must genuinely intersect the route */
+  const BIG_RIVERS = /columbia|willamette|sacramento|san joaquin|colorado|snake|cowlitz/i;
+  let rivers = [];
+  for (const el of osm.elements) {
+    if (el.type !== 'way' || !el.tags || !el.tags.waterway || !el.geometry) continue;
+    const mi = crossingMi(el.geometry);
+    if (mi == null || mi < 2 || mi > miles - 3) continue;
+    rivers.push({ mi: +mi.toFixed(2), name: el.tags.name, len: BIG_RIVERS.test(el.tags.name) ? 0.5 : 0.16 });
+  }
+  rivers.sort((a, b) => a.mi - b.mi);
+  rivers = rivers.filter((r, i) => !rivers.slice(0, i).some(o =>
+    Math.abs(o.mi - r.mi) < 2.5 && o.name === r.name || Math.abs(o.mi - r.mi) < 0.3)).slice(0, 14);
+
+  /* real overpasses: side roads bridging across the interstate */
+  let overpasses = [];
+  for (const el of osm.elements) {
+    if (el.type !== 'way' || !el.tags || !el.tags.bridge || !el.geometry) continue;
+    const mi = crossingMi(el.geometry);
+    if (mi == null || mi < 2 || mi > miles - 3) continue;
+    overpasses.push({ mi: +mi.toFixed(2), name: (el.tags.name || '').slice(0, 30) });
+  }
+  overpasses.sort((a, b) => a.mi - b.mi);
+  const pickedOv = [];
+  for (const ov of overpasses) {
+    const last = pickedOv[pickedOv.length - 1];
+    if (last && ov.mi - last.mi < 1.1) continue;
+    if (rivers.some(r => ov.mi > r.mi - 0.3 && ov.mi < r.mi + r.len + 0.3)) continue;
+    pickedOv.push(ov);
+  }
+  overpasses = pickedOv.slice(0, 44);
+
+  console.log(`  exits ${exits.length}, river crossings ${rivers.length} [${rivers.map(r => r.name).join(', ')}], overpasses ${overpasses.length}`);
+
   /* display polyline for the atlas: simplified + rounded */
   const geo = rdp(coords, 0.0022).map(([lon, lat]) => [+lon.toFixed(4), +lat.toFixed(4)]);
   console.log(`  geo polyline: ${geo.length} pts`);
@@ -210,6 +337,7 @@ async function bake(def) {
     blurb: def.blurb,
     miles, par: Math.round((miles / 95) * 20) / 20,
     towns: towns.map(({ mi, name }) => ({ mi, name })),
+    exits, rivers, overpasses,
     curves: smooth, elevFt, geo,
   };
 }
