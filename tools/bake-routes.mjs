@@ -128,7 +128,7 @@ const ROUTES = [
     from: 'cosprings', to: 'denairport',
     region: 'plains',
     startHour: 6,
-    blurb: 'Colorado Springs to Denver International — the real Front Range commute up I-25, Monument Hill at 7,300 ft, then out east to the white tents of DEN. Don\'t miss the flight.',
+    blurb: 'Colorado Springs to Denver International — the real Front Range commute up I-25, Monument Hill at 7,300 ft, then out east to the white tents of DEN. Don\'t miss the flight — or the left exit onto E-470.',
     a: [-104.8214, 38.8339], b: [-104.6737, 39.8561],
     towns: [
       ['Monument', 39.0917, -104.8722],
@@ -137,6 +137,21 @@ const ROUTES = [
       ['Centennial', 39.5807, -104.8772],
       ['Aurora', 39.7294, -104.8319],
     ],
+    landmarks: [
+      { mi: 3.4, kind: 'gardengods', side: -1, off: 5.5, name: 'Garden of the Gods' },
+      { mi: 4.6, kind: 'pulpitrock', side: 1, off: 3.2, name: 'Pulpit Rock' },
+      { mi: 22.6, kind: 'palmerlake', side: -1, off: 4.5, name: 'Palmer Lake' },
+      { mi: 39.8, kind: 'castlebutte', side: 1, off: 3.4, name: 'The Castle Rock' },
+      { mi: 41.0, kind: 'outlets', side: -1, off: 2.4, name: 'Outlets at Castle Rock' },
+      { mi: 80.5, kind: 'bluemustang', side: -1, off: 2.0, name: 'Blue Mustang (Blucifer)' },
+    ],
+    /* the real I-25 / E-470 split at Lone Tree: E-470 East to DEN is a LEFT
+       exit; staying right puts you on I-25 north toward Denver and I-225 */
+    fork: {
+      mi: 52.4, keep: 'left',
+      sign: 'E-470 EAST · DEN AIRPORT', missSign: 'I-25 NORTH · DENVER — I-225',
+      missLabel: 'I-25 north toward Denver & I-225', penaltyMin: 12,
+    },
   },
   {
     id: 'i95-ny-bos',
@@ -522,6 +537,7 @@ async function bake(def) {
     towns: towns.map(({ mi, name }) => ({ mi, name })),
     exits, rivers, overpasses, fuel,
     landmarks: def.landmarks || [],
+    fork: def.fork || null,
     curves: smooth, elevFt, elevStep: STEP, geo,
   };
 }

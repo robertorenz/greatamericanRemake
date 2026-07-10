@@ -751,6 +751,7 @@ const REAL_ROUTES = [
     "name": "Tacoma Dome"
    }
   ],
+  "fork": null,
   "curves": [
    68,
    21,
@@ -2668,6 +2669,7 @@ const REAL_ROUTES = [
     "name": "Primm casino & coaster"
    }
   ],
+  "fork": null,
   "curves": [
    47,
    15,
@@ -5122,6 +5124,7 @@ const REAL_ROUTES = [
     "name": "Altamont wind farm"
    }
   ],
+  "fork": null,
   "curves": [
    -63,
    -13,
@@ -8239,6 +8242,7 @@ const REAL_ROUTES = [
    }
   ],
   "landmarks": [],
+  "fork": null,
   "curves": [
    19,
    14,
@@ -13529,7 +13533,7 @@ const REAL_ROUTES = [
   "to": "denairport",
   "region": "plains",
   "startHour": 6,
-  "blurb": "Colorado Springs to Denver International — the real Front Range commute up I-25, Monument Hill at 7,300 ft, then out east to the white tents of DEN. Don't miss the flight.",
+  "blurb": "Colorado Springs to Denver International — the real Front Range commute up I-25, Monument Hill at 7,300 ft, then out east to the white tents of DEN. Don't miss the flight — or the left exit onto E-470.",
   "miles": 86,
   "par": 0.9,
   "towns": [
@@ -13822,7 +13826,58 @@ const REAL_ROUTES = [
     "name": "Maverik"
    }
   ],
-  "landmarks": [],
+  "landmarks": [
+   {
+    "mi": 3.4,
+    "kind": "gardengods",
+    "side": -1,
+    "off": 5.5,
+    "name": "Garden of the Gods"
+   },
+   {
+    "mi": 4.6,
+    "kind": "pulpitrock",
+    "side": 1,
+    "off": 3.2,
+    "name": "Pulpit Rock"
+   },
+   {
+    "mi": 22.6,
+    "kind": "palmerlake",
+    "side": -1,
+    "off": 4.5,
+    "name": "Palmer Lake"
+   },
+   {
+    "mi": 39.8,
+    "kind": "castlebutte",
+    "side": 1,
+    "off": 3.4,
+    "name": "The Castle Rock"
+   },
+   {
+    "mi": 41,
+    "kind": "outlets",
+    "side": -1,
+    "off": 2.4,
+    "name": "Outlets at Castle Rock"
+   },
+   {
+    "mi": 80.5,
+    "kind": "bluemustang",
+    "side": -1,
+    "off": 2,
+    "name": "Blue Mustang (Blucifer)"
+   }
+  ],
+  "fork": {
+   "mi": 52.4,
+   "keep": "left",
+   "sign": "E-470 EAST · DEN AIRPORT",
+   "missSign": "I-25 NORTH · DENVER — I-225",
+   "missLabel": "I-25 north toward Denver & I-225",
+   "penaltyMin": 12
+  },
   "curves": [
    51,
    16,
@@ -15225,6 +15280,7 @@ const REAL_ROUTES = [
    }
   ],
   "landmarks": [],
+  "fork": null,
   "curves": [
    -185,
    -50,
@@ -17500,6 +17556,7 @@ const REAL_ROUTES = [
    }
   ],
   "landmarks": [],
+  "fork": null,
   "curves": [
    13,
    21,

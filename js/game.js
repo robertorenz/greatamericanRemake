@@ -757,6 +757,36 @@ function drawPeak(snow, pal) {
   return { c, worldW: 17000 };
 }
 
+/* Freeway-split sign: two panels, arrows, LEFT EXIT plaque on the keeper */
+function drawForkSign(keepText, missText, keep) {
+  const c = mkCanvas(560, 310), g = c.getContext('2d');
+  px(g, 84, 210, 12, 100, '#8a8f96'); px(g, 464, 210, 12, 100, '#8a8f96');
+  const arrow = (cx, cy, rot) => {
+    g.save(); g.translate(cx, cy); g.rotate(rot);
+    g.beginPath(); g.moveTo(-7, 26); g.lineTo(-7, -6); g.lineTo(-18, -6);
+    g.lineTo(0, -30); g.lineTo(18, -6); g.lineTo(7, -6); g.lineTo(7, 26);
+    g.closePath(); g.fill();
+    g.restore();
+  };
+  const panel = (x, txt, rot, hot) => {
+    px(g, x, 8, 252, 202, '#12633f');
+    g.strokeStyle = '#f2f0e8'; g.lineWidth = 5; g.strokeRect(x + 4, 12, 244, 194);
+    g.fillStyle = '#f2f0e8'; g.textAlign = 'center';
+    g.font = 'bold 25px "Arial Narrow", Arial';
+    txt.split('·').map(s => s.trim()).forEach((ln, i) => g.fillText(ln, x + 126, 52 + i * 32, 232));
+    arrow(x + 126, 150, rot);
+    if (hot) {
+      px(g, x + 56, 178, 140, 26, '#e8c33c');
+      g.fillStyle = '#2c2a24'; g.font = 'bold 18px "Arial Narrow", Arial';
+      g.fillText(keep.toUpperCase() + ' EXIT', x + 126, 197);
+    }
+  };
+  const keepLeft = keep === 'left';
+  panel(keepLeft ? 14 : 294, keepText, keepLeft ? -0.55 : 0.55, true);
+  panel(keepLeft ? 294 : 14, missText, 0, false);
+  return { c, worldW: 2700 };
+}
+
 /* Green steel through-truss portal — the Interstate Bridge look.
    Drive-through: the center is transparent, like the overpass. */
 function drawTruss() {
@@ -868,6 +898,110 @@ const LANDMARK_DRAWERS = {
     g.strokeStyle = '#b09230'; g.lineWidth = 4;       // supports
     for (let x = 300; x < 540; x += 40) { g.beginPath(); g.moveTo(x, 260); g.lineTo(x + 8, 160); g.stroke(); }
     return { c, worldW: 9000 };
+  },
+  gardengods() {                                      // red sandstone fins, Pikes Peak behind
+    const c = mkCanvas(560, 300), g = c.getContext('2d');
+    g.fillStyle = '#8d97a2';                          // Pikes Peak
+    g.beginPath(); g.moveTo(60, 300); g.lineTo(270, 60); g.lineTo(480, 300); g.closePath(); g.fill();
+    g.fillStyle = '#eef1f4';
+    g.beginPath(); g.moveTo(230, 106); g.lineTo(270, 60); g.lineTo(312, 106);
+    g.lineTo(292, 128); g.lineTo(268, 108); g.lineTo(248, 130); g.closePath(); g.fill();
+    const fin = (x, w, h, lean) => {                  // slanted red fins
+      g.fillStyle = '#b5573a';
+      g.beginPath(); g.moveTo(x, 300); g.lineTo(x + lean, 300 - h);
+      g.lineTo(x + lean + w * 0.4, 300 - h + 14); g.lineTo(x + w, 300); g.closePath(); g.fill();
+      g.fillStyle = '#9a4830';
+      g.beginPath(); g.moveTo(x + w * 0.55, 300); g.lineTo(x + lean + w * 0.4, 300 - h + 14);
+      g.lineTo(x + w, 300); g.closePath(); g.fill();
+    };
+    fin(60, 90, 190, 24); fin(200, 110, 230, 30); fin(360, 84, 170, 20); fin(470, 70, 120, 14);
+    return { c, worldW: 15000 };
+  },
+  pulpitrock() {                                      // flat-topped sandstone bluff
+    const c = mkCanvas(420, 240), g = c.getContext('2d');
+    g.fillStyle = '#8a9a62';                          // scrub hill base
+    g.beginPath(); g.moveTo(0, 240); g.quadraticCurveTo(210, 130, 420, 240); g.fill();
+    g.fillStyle = '#d3c39c';                          // bluff body
+    g.beginPath(); g.moveTo(120, 168); g.lineTo(140, 66); g.lineTo(290, 66); g.lineTo(316, 168);
+    g.closePath(); g.fill();
+    px(g, 128, 58, 172, 14, '#e0d2ae');               // pale caprock
+    g.strokeStyle = '#b0a078'; g.lineWidth = 3;       // erosion gullies
+    for (const gx of [168, 204, 240, 272]) {
+      g.beginPath(); g.moveTo(gx, 76); g.lineTo(gx - 8, 166); g.stroke();
+    }
+    return { c, worldW: 7000 };
+  },
+  palmerlake() {                                      // the lake + hillside star
+    const c = mkCanvas(480, 280), g = c.getContext('2d');
+    g.fillStyle = '#4e6a52';                          // wooded hill
+    g.beginPath(); g.moveTo(0, 280); g.lineTo(150, 60); g.lineTo(340, 280); g.closePath(); g.fill();
+    g.strokeStyle = '#f2f0e8'; g.lineWidth = 5;       // the 500-ft hillside star
+    const sx = 152, sy = 128, R = 34;
+    g.beginPath();
+    for (let k = 0; k <= 10; k++) {
+      const r = k % 2 ? R * 0.42 : R, a = -Math.PI / 2 + k * Math.PI / 5;
+      const px2 = sx + Math.cos(a) * r, py2 = sy + Math.sin(a) * r;
+      k ? g.lineTo(px2, py2) : g.moveTo(px2, py2);
+    }
+    g.stroke();
+    g.fillStyle = '#4a7a94';                          // the lake
+    g.beginPath(); g.ellipse(330, 252, 140, 26, 0, 0, 7); g.fill();
+    g.fillStyle = '#3d6880';
+    g.beginPath(); g.ellipse(330, 258, 120, 16, 0, 0, 7); g.fill();
+    return { c, worldW: 11000 };
+  },
+  castlebutte() {                                     // the Castle Rock itself
+    const c = mkCanvas(380, 260), g = c.getContext('2d');
+    g.fillStyle = '#96865e';                          // conical base
+    g.beginPath(); g.moveTo(10, 260); g.lineTo(190, 96); g.lineTo(370, 260); g.closePath(); g.fill();
+    g.fillStyle = '#b3a175';                          // castle caprock
+    g.beginPath(); g.moveTo(126, 118); g.lineTo(134, 42); g.lineTo(250, 42); g.lineTo(258, 118);
+    g.closePath(); g.fill();
+    px(g, 126, 34, 132, 12, '#c4b284');
+    g.fillStyle = '#8d7c54';                          // shaded face
+    g.beginPath(); g.moveTo(196, 118); g.lineTo(202, 46); g.lineTo(250, 42); g.lineTo(258, 118);
+    g.closePath(); g.fill();
+    return { c, worldW: 6500 };
+  },
+  outlets() {                                         // outlet mall + big sign
+    const c = mkCanvas(560, 220), g = c.getContext('2d');
+    px(g, 20, 96, 520, 110, '#c8bda4');               // long retail strip
+    px(g, 20, 96, 520, 16, '#8a4436');
+    g.fillStyle = '#4c5668';
+    for (let x = 44; x < 520; x += 64) px(g, x, 140, 40, 52, '#4c5668');
+    for (let x = 44; x < 520; x += 64) px(g, x + 6, 120, 28, 12, '#f2ead6');
+    px(g, 460, 10, 16, 86, '#8a8f96');                // pylon sign
+    px(g, 400, 8, 136, 46, '#a4402e');
+    g.fillStyle = '#f2f0e8'; g.textAlign = 'center';
+    g.font = 'bold 26px Impact, "Arial Narrow", sans-serif';
+    g.fillText('OUTLETS', 468, 40);
+    g.fillStyle = '#3c4450';                          // parked cars
+    for (let x = 40; x < 520; x += 34) px(g, x, 208, 22, 9, '#3c4450');
+    return { c, worldW: 9500 };
+  },
+  bluemustang() {                                     // Blucifer, red eyes and all
+    const c = mkCanvas(240, 300), g = c.getContext('2d');
+    px(g, 60, 262, 130, 38, '#9aa2aa');               // pedestal
+    g.fillStyle = '#2547a8';
+    g.beginPath();                                    // rearing body
+    g.moveTo(96, 262);                                // hind hoof
+    g.lineTo(88, 200); g.lineTo(102, 158);            // haunch
+    g.lineTo(94, 118);                                // back
+    g.lineTo(118, 78); g.lineTo(138, 44);             // neck up
+    g.lineTo(172, 30); g.lineTo(178, 44);             // muzzle
+    g.lineTo(156, 62); g.lineTo(158, 92);             // throat / chest
+    g.lineTo(178, 130); g.lineTo(196, 118);           // raised foreleg
+    g.lineTo(204, 132); g.lineTo(172, 160);
+    g.lineTo(160, 210); g.lineTo(148, 262);           // belly to hind leg
+    g.closePath(); g.fill();
+    g.fillStyle = '#1b3480';                          // mane + tail
+    g.beginPath(); g.moveTo(118, 78); g.lineTo(96, 52); g.lineTo(132, 40); g.lineTo(138, 44); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(88, 200); g.lineTo(56, 236); g.lineTo(70, 244); g.lineTo(96, 220); g.closePath(); g.fill();
+    g.fillStyle = '#e8302c';                          // those eyes
+    g.beginPath(); g.arc(164, 40, 4, 0, 7); g.fill();
+    g.fillStyle = 'rgba(232,48,44,0.4)';
+    g.beginPath(); g.arc(164, 40, 8, 0, 7); g.fill();
+    return { c, worldW: 2400 };
   },
   windfarm() {                                        // Altamont turbines
     const c = mkCanvas(520, 300), g = c.getContext('2d');
@@ -2081,6 +2215,7 @@ function beginLeg(n) {
     const side = Math.random() < 0.5 ? -1 : 1;   // -1 left, +1 right
     const st = { type, label, rampStart: z, pumpsStart: z + 120, pumpsEnd: z + 170, rampEnd: z + 195, side, warned: false, missed: false };
     if (st.rampEnd >= finishSegs - 60 || z - 250 < 150) return;
+    if (n.route && n.route.fork && Math.abs(z - n.route.fork.mi * segPerMile) < 950) return;
     leg.stops.push(st);
     stopRanges.push([z - 250, st.rampEnd + 15]);
     for (let i = Math.max(0, z - 250); i <= st.rampEnd + 15 && i < segs.length; i++)
@@ -2140,6 +2275,28 @@ function beginLeg(n) {
     while (overlapsStop(z) && guard++ < 10) z += 480;
     makeStop('mech', z);
     mechMile += n.route ? rand(9, 20) : rand(110, 150);
+  }
+
+  /* --- the real freeway split (I-25 / E-470): hold the signed side --- */
+  if (n.route && n.route.fork) {
+    const fk = n.route.fork;
+    const F = Math.round(fk.mi * segPerMile), FEND = F + 170;
+    if (F > 600 && FEND < finishSegs - 400) {
+      leg.fork = {
+        seg: F, end: FEND, keep: fk.keep, sign: fk.sign, missLabel: fk.missLabel,
+        penaltyMin: fk.penaltyMin || 12, warned: false, done: false,
+      };
+      stopRanges.push([F - 900, FEND + 120]);        // keep hazards & exits clear
+      const wrongSide = fk.keep === 'left' ? 1 : -1;
+      for (let i = F; i <= FEND && i < segs.length; i++) {
+        segs[i].apronP1 = Math.max(segs[i].apronP1 || 0, Math.min(1.6, (i - F) / 90));
+        segs[i].apronP2 = Math.max(segs[i].apronP2 || 0, Math.min(1.6, (i + 1 - F) / 90));
+        segs[i].apronSide = wrongSide;
+      }
+      const signSpr = drawForkSign(fk.sign, fk.missSign, fk.keep);
+      for (const at of [F - 2 * segPerMile, F - Math.round(0.75 * segPerMile), F - 55])
+        if (segs[at]) segs[at].sprites.push({ spr: signSpr, offset: 1.6 });
+    }
   }
 
   /* --- real infrastructure: numbered exits, river bridges, overpasses --- */
@@ -2458,6 +2615,36 @@ function updateDrive(dt) {
         pSeg > st.pumpsEnd + 12 && pSeg < st.rampEnd + 60 && leg.speed > 0) {
       st.missed = true;
       setBanner(`MISSED THE ${gas ? 'PUMPS' : 'MECHANIC'} — HOLD ↓ TO BACK UP`, 4, 'warn');
+    }
+  }
+
+  /* --- freeway split: were you on the signed side when the road divided? --- */
+  if (leg.fork && !leg.busted && leg.crashT <= 0) {
+    const fSeg = Math.floor((leg.position + PLAYER_Z) / SEG_LEN);
+    if (!leg.fork.warned && fSeg >= leg.fork.seg - 2.2 * leg.segPerMile && fSeg < leg.fork.seg) {
+      leg.fork.warned = true;
+      setBanner(`${leg.fork.sign} — KEEP ${leg.fork.keep.toUpperCase()}`, 4.5, 'warn');
+      AudioSys.beep(620, 0.16, 0.07);
+    }
+    if (!leg.fork.done && fSeg >= leg.fork.end - 8) {
+      leg.fork.done = true;
+      const wrongSide = leg.fork.keep === 'left' ? 1 : -1;
+      if (leg.playerX * wrongSide > 0.55) {
+        race.clock += leg.fork.penaltyMin * 60;
+        leg.speed = 0; leg.playerX = 0;
+        showModal({
+          title: 'Wrong freeway!',
+          sub: 'That was the split',
+          tone: 'ticket',
+          body: `<p>You drifted onto <b>${leg.fork.missLabel}</b> — the signs said
+                 keep ${leg.fork.keep} for <b>${leg.fork.sign}</b>.</p>
+                 <p>Finding a turnaround and doubling back costs
+                 <b>${leg.fork.penaltyMin} minutes</b>.</p>`,
+          buttons: [{ label: 'Back on route', cb: () => {} }],
+        });
+      } else {
+        setBanner(leg.fork.sign + ' — RIGHT ROAD', 3, 'ok');
+      }
     }
   }
 
