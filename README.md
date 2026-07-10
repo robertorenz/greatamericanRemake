@@ -49,6 +49,10 @@ towns at their true mileposts.
 | The Rain Run | Portland → Seattle, I-5 N | 173 | ~20 min |
 | Neon Express | Los Angeles → Las Vegas, I-15 N | 270 | ~30 min (finishes after dark) |
 | The Valley Runner | San Francisco → Los Angeles, I-5 S | 380 | ~45 min |
+| The High Roller | Denver → Las Vegas, I-70 · I-15 | ~750 | ~90 min — over the 11,000-ft Eisenhower summit |
+| The Flight Catcher | Colorado Springs → Denver Intl Airport, I-25 | ~90 | ~11 min — the Front Range commute |
+| The Yankee Clipper | New York → Boston, I-95 N | ~215 | ~25 min |
+| The Lone Star Shot | Dallas → Houston, I-45 S | ~240 | ~28 min |
 
 - **Time runs 5× real speed** (the arcade races run 60×), so the 173-mile
   Portland run takes about 20 real minutes flat out instead of 3 hours.
@@ -68,9 +72,11 @@ towns at their true mileposts.
   within ~1.3 miles of each real town, plus a water tower carrying the
   town's name.
 - **Real gas stations** — fuel stops are actual stations from OpenStreetMap
-  (`amenity=fuel`) with their real names on the lot's sign board, spaced
-  from what actually exists: on I-15 that means Baker really is the last
-  gas before the state line, 60+ empty desert miles ahead.
+  (`amenity=fuel`) with their real names on the lot's sign board, roughly
+  every 9–22 miles where stations really exist (mechanics too) — and where
+  they don't, they don't: Baker is still the last gas before the Nevada
+  line, and Utah's I-70 services gap is as empty in the game as it is at
+  ground truth.
 - **Real mountains and altitude** — the HUD shows your live elevation from
   real DEM data. Where the road genuinely climbs, rock cuts wall the inside
   of the bend and distant peaks open up on the valley side; real local

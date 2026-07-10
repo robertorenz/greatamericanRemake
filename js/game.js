@@ -1150,6 +1150,20 @@ function drawCityScape(cityId) {
       g.fillStyle = '#e4e6e2';
       g.beginPath(); g.moveTo(470, 130); g.lineTo(483, 96); g.lineTo(496, 130); g.fill();
       break;
+    case 'denairport':                                                              // DEN tent-peak terminal
+      mtn(60, 300, 90, '#4d5866', true);                                            // Front Range behind
+      mtn(200, 260, 70, '#57636e', true);
+      g.fillStyle = '#eef0ee';                                                      // fabric roof peaks
+      for (let i = 0; i < 8; i++) {
+        const px0 = 180 + i * 62, ph = 74 + (i % 2) * 22;
+        g.beginPath(); g.moveTo(px0 - 40, GH); g.lineTo(px0, GH - ph); g.lineTo(px0 + 40, GH);
+        g.closePath(); g.fill();
+      }
+      px(g, 120, GH - 58, 560, 20, '#9aa2aa');                                      // terminal base
+      px(g, 640, GH - 130, 12, 130, '#8d97a0');                                     // control tower
+      px(g, 626, GH - 152, 40, 26, '#4c5668');
+      g.fillStyle = '#e8c86a'; g.fillRect(630, GH - 148, 32, 6);
+      break;
     case 'portland':
       mtn(520, 340, 156, '#4d5866', true);                                          // Mt Hood
       strip(0, 360, 30, 72);
@@ -1625,6 +1639,7 @@ function renderMap(t) {
   const pulse = 0.5 + 0.5 * Math.sin(t / 280);
   for (const id in CITIES) {
     const c = CITIES[id];
+    if (c.hidden) continue;                       // real-route-only endpoints
     const isCur = id === race.current;
     const isDest = id === race.def.to;
     const isNext = neighborsOf(race.current).some(n => n.to === id);
@@ -2090,14 +2105,14 @@ function beginLeg(n) {
     stopRanges.some(r => z - 250 < r[1] + 60 && z + 260 > r[0] - 60);
 
   if (n.route && (n.route.fuel || []).length) {
-    /* real gas stations, chosen for ~45–90 mile spacing; where nothing real
-       exists in the window (the Mojave), the last station before the gap is
-       it — just like the real road */
+    /* real gas stations, chosen for ~9–22 mile spacing; where nothing real
+       exists in the window (the Mojave, Utah's I-70 gap), the last station
+       before the emptiness is it — just like the real road */
     const fuels = n.route.fuel;
-    let cursor = -12, guard = 0;
-    while (cursor < n.miles - 28 && guard++ < 60) {
-      const lo = cursor + 45, hi = cursor + 90, center = cursor + 65;
-      const usable = f => f.mi > cursor + 18 && f.mi < n.miles - 10;
+    let cursor = -4, guard = 0;
+    while (cursor < n.miles - 14 && guard++ < 160) {
+      const lo = cursor + 9, hi = cursor + 22, center = cursor + 14;
+      const usable = f => f.mi > cursor + 5 && f.mi < n.miles - 8;
       const inWin = fuels.filter(f => usable(f) && f.mi >= lo && f.mi <= hi);
       let pickF;
       if (inWin.length) {
@@ -2118,13 +2133,13 @@ function beginLeg(n) {
       gasMile += rand(100, 135);
     }
   }
-  let mechMile = n.route ? rand(28, 50) : rand(55, 95);
-  while (mechMile < n.miles - (n.route ? 18 : 30)) {
+  let mechMile = n.route ? rand(7, 16) : rand(55, 95);
+  while (mechMile < n.miles - (n.route ? 10 : 30)) {
     let z = Math.round(mechMile * segPerMile);
     let guard = 0;
     while (overlapsStop(z) && guard++ < 10) z += 480;
     makeStop('mech', z);
-    mechMile += n.route ? rand(50, 80) : rand(110, 150);
+    mechMile += n.route ? rand(9, 20) : rand(110, 150);
   }
 
   /* --- real infrastructure: numbered exits, river bridges, overpasses --- */

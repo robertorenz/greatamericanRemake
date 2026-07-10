@@ -94,6 +94,91 @@ const ROUTES = [
       { mi: 5.8, len: 2.4, name: 'San Francisco Bay', style: 'truss' },
     ],
   },
+  {
+    id: 'i70-den-lv',
+    name: 'The High Roller',
+    highway: 'I-70 · I-15', shield: '70',
+    from: 'denver', to: 'vegas',
+    region: 'mountain',
+    startHour: 7,
+    blurb: 'Denver to Las Vegas — over the 11,000-ft roof of the interstate system, down Glenwood Canyon, across Utah\'s empty red desert to the neon. The big one.',
+    a: [-104.9903, 39.7392], b: [-115.1398, 36.1699],
+    towns: [
+      ['Idaho Springs', 39.7420, -105.5133],
+      ['Georgetown', 39.7061, -105.6975],
+      ['Silverthorne', 39.6295, -106.0714],
+      ['Vail', 39.6403, -106.3742],
+      ['Eagle', 39.6553, -106.8287],
+      ['Glenwood Springs', 39.5505, -107.3248],
+      ['Rifle', 39.5347, -107.7832],
+      ['Grand Junction', 39.0639, -108.5506],
+      ['Green River', 38.9891, -110.1596],
+      ['Salina', 38.9577, -111.8599],
+      ['Richfield', 38.7725, -112.0841],
+      ['Beaver', 38.2769, -112.6413],
+      ['Cedar City', 37.6775, -113.0619],
+      ['St. George', 37.0965, -113.5684],
+      ['Mesquite', 36.8055, -114.0672],
+    ],
+  },
+  {
+    id: 'i25-cos-den',
+    name: 'The Flight Catcher',
+    highway: 'I-25 · E-470', shield: '25',
+    from: 'cosprings', to: 'denairport',
+    region: 'plains',
+    startHour: 6,
+    blurb: 'Colorado Springs to Denver International — the real Front Range commute up I-25, Monument Hill at 7,300 ft, then out east to the white tents of DEN. Don\'t miss the flight.',
+    a: [-104.8214, 38.8339], b: [-104.6737, 39.8561],
+    towns: [
+      ['Monument', 39.0917, -104.8722],
+      ['Castle Rock', 39.3722, -104.8561],
+      ['Lone Tree', 39.5297, -104.8966],
+      ['Centennial', 39.5807, -104.8772],
+      ['Aurora', 39.7294, -104.8319],
+    ],
+  },
+  {
+    id: 'i95-ny-bos',
+    name: 'The Yankee Clipper',
+    highway: 'I-95 NORTH', shield: '95',
+    from: 'ny', to: 'boston',
+    region: 'east',
+    startHour: 8,
+    blurb: 'New York to Boston up the real I-95 — Connecticut\'s shoreline crawl, the Providence curve, and every toll-country bend in between.',
+    a: [-73.9857, 40.7484], b: [-71.0589, 42.3601],
+    towns: [
+      ['Stamford', 41.0534, -73.5387],
+      ['Bridgeport', 41.1865, -73.1952],
+      ['New Haven', 41.3083, -72.9279],
+      ['Old Saybrook', 41.2918, -72.3764],
+      ['New London', 41.3557, -72.0995],
+      ['Mystic', 41.3543, -71.9665],
+      ['Providence', 41.8240, -71.4128],
+      ['Attleboro', 41.9445, -71.2856],
+    ],
+  },
+  {
+    id: 'i45-dal-hou',
+    name: 'The Lone Star Shot',
+    highway: 'I-45 SOUTH', shield: '45',
+    from: 'dallas', to: 'houston',
+    region: 'south',
+    startHour: 9,
+    blurb: 'Dallas straight down to Houston on the real I-45 — piney-woods Texas, one giant Sam Houston, and heat shimmer all the way.',
+    a: [-96.7970, 32.7767], b: [-95.3698, 29.7604],
+    towns: [
+      ['Ennis', 32.3293, -96.6253],
+      ['Corsicana', 32.0954, -96.4689],
+      ['Fairfield', 31.7249, -96.1653],
+      ['Buffalo', 31.4638, -96.0580],
+      ['Centerville', 31.2577, -95.9783],
+      ['Madisonville', 30.9499, -95.9116],
+      ['Huntsville', 30.7235, -95.5508],
+      ['Conroe', 30.3119, -95.4561],
+      ['The Woodlands', 30.1658, -95.4613],
+    ],
+  },
 ];
 
 const R_EARTH_MI = 3958.8;
@@ -273,6 +358,13 @@ async function bake(def) {
   const elevFt = [];
   for (let off = 0; off < samples.length; off += 90)
     elevFt.push(...await elevBatchFt(samples.slice(off, off + 90)));
+  /* interstates never exceed ~7% — anything steeper is the DEM measuring the
+     mountain ABOVE a tunnel (Eisenhower!). Clamp with a slope-limited envelope. */
+  const maxStep = Math.round(370 * STEP);        // ft per sample ≈ 7% grade
+  for (let i = 1; i < elevFt.length; i++)
+    elevFt[i] = Math.min(elevFt[i], elevFt[i - 1] + maxStep);
+  for (let i = elevFt.length - 2; i >= 0; i--)
+    elevFt[i] = Math.min(elevFt[i], elevFt[i + 1] + maxStep);
   let undul = 0;
   for (let i = 2; i < elevFt.length; i++)
     if ((elevFt[i] - elevFt[i - 1]) * (elevFt[i - 1] - elevFt[i - 2]) < 0) undul++;
@@ -289,17 +381,29 @@ async function bake(def) {
   }).sort((a, b) => a.mi - b.mi);
   for (const t of towns) console.log(`  MP ${String(t.mi).padStart(3)}  ${t.name}${t.off > 4 ? `  (⚠ ${t.off} mi off-route)` : ''}`);
 
-  /* --- real roadside infrastructure from Overpass (one query per route) --- */
+  /* --- real roadside infrastructure from Overpass; long routes are queried
+         in chunks or the server times out and silently returns nothing --- */
   const kx = Math.cos(rad((def.a[1] + def.b[1]) / 2));
-  const polyStr = milePts.map(p => `${p[1].toFixed(4)},${p[0].toFixed(4)}`).join(',');
-  const osm = await overpass(
-    `[out:json][timeout:120];(` +
-    `node[highway=motorway_junction](around:130,${polyStr});` +
-    `way[waterway~"^(river|canal)$"][name](around:90,${polyStr});` +
-    `way[bridge][bridge!=no][highway~"^(motorway_link|trunk|trunk_link|primary|primary_link|secondary|tertiary|unclassified|residential)$"](around:45,${polyStr});` +
-    `node[amenity=fuel](around:300,${polyStr});` +
-    `way[amenity=fuel](around:300,${polyStr});` +
-    `);out tags geom;`);
+  const osmSeen = new Set();
+  const osm = { elements: [] };
+  for (let c0 = 0; c0 < milePts.length; c0 += 240) {
+    const chunk = milePts.slice(Math.max(0, c0 - 2), c0 + 242);
+    const polyStr = chunk.map(p => `${p[1].toFixed(4)},${p[0].toFixed(4)}`).join(',');
+    const part = await overpass(
+      `[out:json][timeout:180];(` +
+      `node[highway=motorway_junction](around:130,${polyStr});` +
+      `way[waterway~"^(river|canal)$"][name](around:90,${polyStr});` +
+      `way[bridge][bridge!=no][highway~"^(motorway_link|trunk|trunk_link|primary|primary_link|secondary|tertiary|unclassified|residential)$"](around:45,${polyStr});` +
+      `node[amenity=fuel](around:300,${polyStr});` +
+      `way[amenity=fuel](around:300,${polyStr});` +
+      `);out tags geom;`);
+    if (part.remark) console.log(`  overpass remark: ${part.remark}`);
+    for (const el of part.elements) {
+      const k = el.type + el.id;
+      if (!osmSeen.has(k)) { osmSeen.add(k); osm.elements.push(el); }
+    }
+    await new Promise(r => setTimeout(r, 3000));
+  }
   console.log(`  overpass: ${osm.elements.length} elements`);
 
   const nearestSampleMi = (lat, lon) => {

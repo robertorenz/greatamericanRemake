@@ -30,6 +30,9 @@ const CITIES = {
   dc:          { name: 'Washington DC',  x: 793, y: 265 },
   ny:          { name: 'New York',       x: 828, y: 213 },
   boston:      { name: 'Boston',         x: 858, y: 168 },
+  /* real-route-only endpoints: hidden from the arcade atlas */
+  cosprings:   { name: 'Colorado Springs',    x: 326, y: 290, hidden: true },
+  denairport:  { name: 'Denver Intl Airport', x: 350, y: 247, hidden: true },
 };
 
 /* Highways: [cityA, cityB, miles, region]
