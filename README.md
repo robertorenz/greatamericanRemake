@@ -10,6 +10,10 @@ no asset files. All art is drawn procedurally; all audio is synthesized.
 
 ## Quick start
 
+**Play it now: https://robertorenz.github.io/greatamericanRemake/**
+
+Or run it locally:
+
 ```
 git clone https://github.com/robertorenz/greatamericanRemake.git
 ```
