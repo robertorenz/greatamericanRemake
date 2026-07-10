@@ -33,7 +33,7 @@ const CLOCK_SCALE  = 60;               // arcade: 1 real second = 1 game minute
    (arcade: 360000/60 = 6000 = UNITS_PER_MILE). */
 const REAL_CLOCK_SCALE = 5;
 const REAL_CURVE_GAIN  = 0.075;        // engine curve per (degree of heading change / mile)
-const REAL_ELEV_UNITS  = 11;           // world Y units per foot of real elevation
+const REAL_ELEV_UNITS  = 14;           // world Y units per foot of real elevation
 const SPEED_LIMIT  = 55;               // posted
 const BUST_MPH     = 68;               // radar tolerance
 const TICKET_MIN   = 45;               // game-minutes lost per ticket
@@ -1918,19 +1918,23 @@ function beginLeg(n) {
     for (let i = 0; i < leave; i++) addSeg(easeInOut(curve, 0, i / leave), easeInOut(startY, endY, (enter + hold + i) / total));
   };
 
+  /* real-elevation lookup in feet at any milepost (elevFt may be sampled
+     finer than 1/mile — elevStep says how fine) */
+  const sampleAt = (arr, x) => {
+    const i = clamp(Math.floor(x), 0, arr.length - 1);
+    const j = Math.min(i + 1, arr.length - 1);
+    return lerp(arr[i], arr[j], clamp(x - i, 0, 1));
+  };
+  const E = n.route ? (mi => sampleAt(n.route.elevFt, mi / (n.route.elevStep || 1))) : null;
+
   if (n.route) {
     /* real geometry: curves[m] = signed deg of heading change in mile m,
-       elevFt[m] = elevation at milepost m — sampled per segment */
-    const sampleAt = (arr, x) => {
-      const i = clamp(Math.floor(x), 0, arr.length - 1);
-      const j = Math.min(i + 1, arr.length - 1);
-      return lerp(arr[i], arr[j], clamp(x - i, 0, 1));
-    };
-    const e0 = n.route.elevFt[0];
+       E(mi) = real elevation — sampled per segment */
+    const e0 = E(0);
     for (let i = 0; i < finishSegs; i++) {
       const mi = (i + 0.5) / segPerMile;
       const curve = clamp(sampleAt(n.route.curves, mi - 0.5) * REAL_CURVE_GAIN, -5.4, 5.4);
-      const y = (sampleAt(n.route.elevFt, (i + 1) / segPerMile) - e0) * REAL_ELEV_UNITS;
+      const y = (E((i + 1) / segPerMile) - e0) * REAL_ELEV_UNITS;
       addSeg(curve, y);
     }
   } else {
@@ -1952,16 +1956,15 @@ function beginLeg(n) {
 
   /* --- roadside scenery (real routes turn urban near their real towns,
          and mountainous where the real elevation profile climbs) --- */
-  const urbanNear = mi => {
-    if (!n.route) return false;
-    if (mi < 2.2 || mi > n.miles - 2.5) return true;         // city outskirts at each end
-    return n.route.towns.some(tw => Math.abs(tw.mi - mi) < 1.3);
+  /* urban intensity 0..1: dense in the town core, fading out fast */
+  const urbanAt = mi => {
+    if (!n.route) return 0;
+    const dEnd = Math.min(mi, n.miles - mi);
+    let d = dEnd < 2.2 ? dEnd * 0.45 : Infinity;             // city cores at each end
+    for (const tw of n.route.towns) d = Math.min(d, Math.abs(tw.mi - mi));
+    return d < 1.0 ? 1 - d * 0.75 : 0;
   };
-  const elevArr = n.route ? n.route.elevFt : null;
-  const gradeAt = mi => {                                    // ft per mile, from real DEM
-    const i = clamp(Math.round(mi), 1, elevArr.length - 2);
-    return (elevArr[i + 1] - elevArr[i - 1]) / 2;
-  };
+  const gradeAt = mi => E(mi + 0.5) - E(mi - 0.5);           // ft per mile, from real DEM
   const arid = n.region === 'desert' || n.region === 'plains';
   const rockPal = arid ? ['#96754e', '#a98a5e', '#7d5f42'] : ['#6f6a60', '#837d70', '#5b564d'];
   const rockWalls = n.route ? [drawRockWall(rockPal, 1), drawRockWall(rockPal, 2), drawRockWall(rockPal, 3)] : null;
@@ -1979,11 +1982,12 @@ function beginLeg(n) {
       if (r < 0.28) segs[sIdx].sprites.push({ spr: peakSpr, offset: -wallSide * rand(4.5, 8) });
       else if (r < 0.55) segs[sIdx].sprites.push({ spr: arid ? SPR.boulder : SPR.pine, offset: -wallSide * rand(1.6, 2.6) });
       sIdx += randInt(5, 11);
-    } else if (urbanNear(mmi)) {
-      const spr = Math.random() < 0.82 ? pick(SPR.urban) : pick(SPR.billboards);
+    } else if (urbanAt(mmi) > 0 && Math.random() < urbanAt(mmi)) {
+      const r = Math.random();
+      const spr = r < 0.62 ? pick(SPR.urban) : r < 0.78 ? pick(SPR.billboards) : SPR.tree;
       const side = Math.random() < 0.5 ? -1 : 1;
-      segs[sIdx].sprites.push({ spr, offset: side * rand(1.4, 2.4) });
-      sIdx += randInt(4, 9);
+      segs[sIdx].sprites.push({ spr, offset: side * rand(1.5, 3.2) });
+      sIdx += randInt(7, 18);
     } else {
       const kind = pick(region.sprites);
       const spr = kind === 'billboard' ? pick(SPR.billboards) : SPR[kind];
@@ -2018,20 +2022,19 @@ function beginLeg(n) {
     }
 
     /* summit signs at real local maxima of the elevation profile */
-    const elev = n.route.elevFt;
     let lastSummit = -99;
     for (let m = 4; m < n.miles - 5; m++) {
-      const e = elev[m];
-      if (e < elev[m - 1] || e < elev[m + 1] || m - lastSummit < 8) continue;
+      const e = E(m);
+      if (e < E(m - 1) || e < E(m + 1) || m - lastSummit < 8) continue;
       let lmin = e, rmin = e;
-      for (let k = Math.max(0, m - 10); k < m; k++) lmin = Math.min(lmin, elev[k]);
-      for (let k = m + 1; k <= Math.min(elev.length - 1, m + 10); k++) rmin = Math.min(rmin, elev[k]);
+      for (let k = Math.max(0, m - 10); k < m; k++) lmin = Math.min(lmin, E(k));
+      for (let k = m + 1; k <= Math.min(n.miles, m + 10); k++) rmin = Math.min(rmin, E(k));
       if (Math.min(e - lmin, e - rmin) < 220) continue;      // needs real prominence
       lastSummit = m;
       const tn = towns.find(t => Math.abs(t.mi - m) < 4);
       const at = Math.round(m * segPerMile);
       if (segs[at]) segs[at].sprites.push({
-        spr: drawSummitSign(tn ? tn.name : 'SUMMIT', e), offset: 1.5,
+        spr: drawSummitSign(tn ? tn.name : 'SUMMIT', Math.round(e)), offset: 1.5,
       });
     }
 
@@ -2039,10 +2042,10 @@ function beginLeg(n) {
     let clearAt = -1;
     for (let m = 2; m < n.miles - 4; m++) {
       if (m < clearAt) continue;
-      if (elev[m + 1] - elev[m] > -150 || elev[m + 2] - elev[m + 1] > -90) continue;
+      if (E(m + 1) - E(m) > -150 || E(m + 2) - E(m + 1) > -90) continue;
       let len = 0, steepest = 0;
-      while (m + len + 1 < elev.length && elev[m + len + 1] - elev[m + len] < -60) {
-        steepest = Math.max(steepest, elev[m + len] - elev[m + len + 1]);
+      while (m + len + 1 <= n.miles && E(m + len + 1) - E(m + len) < -60) {
+        steepest = Math.max(steepest, E(m + len) - E(m + len + 1));
         len++;
       }
       const pct = Math.min(9, Math.max(3, Math.round(steepest / 52.8)));
@@ -2087,14 +2090,14 @@ function beginLeg(n) {
     stopRanges.some(r => z - 250 < r[1] + 60 && z + 260 > r[0] - 60);
 
   if (n.route && (n.route.fuel || []).length) {
-    /* real gas stations, chosen for ~70–140 mile spacing; where nothing real
+    /* real gas stations, chosen for ~45–90 mile spacing; where nothing real
        exists in the window (the Mojave), the last station before the gap is
        it — just like the real road */
     const fuels = n.route.fuel;
-    let cursor = -15, guard = 0;
-    while (cursor < n.miles - 45 && guard++ < 40) {
-      const lo = cursor + 70, hi = cursor + 140, center = cursor + 105;
-      const usable = f => f.mi > cursor + 28 && f.mi < n.miles - 10;
+    let cursor = -12, guard = 0;
+    while (cursor < n.miles - 28 && guard++ < 60) {
+      const lo = cursor + 45, hi = cursor + 90, center = cursor + 65;
+      const usable = f => f.mi > cursor + 18 && f.mi < n.miles - 10;
       const inWin = fuels.filter(f => usable(f) && f.mi >= lo && f.mi <= hi);
       let pickF;
       if (inWin.length) {
@@ -2115,13 +2118,13 @@ function beginLeg(n) {
       gasMile += rand(100, 135);
     }
   }
-  let mechMile = rand(55, 95);
-  while (mechMile < n.miles - 30) {
+  let mechMile = n.route ? rand(28, 50) : rand(55, 95);
+  while (mechMile < n.miles - (n.route ? 18 : 30)) {
     let z = Math.round(mechMile * segPerMile);
     let guard = 0;
     while (overlapsStop(z) && guard++ < 10) z += 480;
     makeStop('mech', z);
-    mechMile += rand(110, 150);
+    mechMile += n.route ? rand(50, 80) : rand(110, 150);
   }
 
   /* --- real infrastructure: numbered exits, river bridges, overpasses --- */
@@ -2939,7 +2942,9 @@ function updateHud() {
   hud.weather.textContent = `${(leg.highway || leg.region.label).toUpperCase()} · ${WLBL[leg.weather]}`;
   if (leg.route) {
     const y = findSegment(leg, leg.position + PLAYER_Z).p2.world.y;
-    hud.elev.textContent = `ELEV ${Math.round(y / REAL_ELEV_UNITS + leg.baseElev).toLocaleString('en-US')} FT`;
+    const ft = Math.round(y / REAL_ELEV_UNITS + leg.baseElev);
+    const mtr = Math.round(ft * 0.3048);
+    hud.elev.textContent = `ELEV ${ft.toLocaleString('en-US')} FT · ${mtr.toLocaleString('en-US')} M`;
     hud.elev.style.display = '';
   } else {
     hud.elev.style.display = 'none';

@@ -164,13 +164,48 @@ function segCross(a1, a2, b1, b2, kx) {
   return t;
 }
 
+/* elevation with two providers + a local cache (tools/.elev-cache.json) so
+   re-bakes don't re-query thousands of points */
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+const CACHE_URL = new URL('./.elev-cache.json', import.meta.url);
+const elevCache = existsSync(CACHE_URL) ? JSON.parse(readFileSync(CACHE_URL, 'utf8')) : {};
+const eKey = p => `${p[1].toFixed(5)},${p[0].toFixed(5)}`;
+let elevProvider = 'openmeteo';
+
+async function elevBatchFt(batch) {          // batch of [lon,lat] → feet[]
+  const need = batch.filter(p => !(eKey(p) in elevCache));
+  if (need.length && elevProvider === 'openmeteo') {
+    try {
+      const lats = need.map(p => p[1].toFixed(5)).join(',');
+      const lons = need.map(p => p[0].toFixed(5)).join(',');
+      const el = await getJSON(`https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lons}`);
+      need.forEach((p, i) => { elevCache[eKey(p)] = el.elevation[i]; });
+      await new Promise(r => setTimeout(r, 2500));
+    } catch (e) {
+      console.log(`  open-meteo gave up (${e.message.slice(0, 40)}) — switching to opentopodata`);
+      elevProvider = 'otd';
+    }
+  }
+  if (elevProvider === 'otd') {
+    const still = batch.filter(p => !(eKey(p) in elevCache));
+    if (still.length) {
+      const locs = still.map(p => `${p[1].toFixed(5)},${p[0].toFixed(5)}`).join('|');
+      const el = await getJSON(`https://api.opentopodata.org/v1/srtm90m?locations=${locs}`);
+      still.forEach((p, i) => { elevCache[eKey(p)] = el.results[i].elevation ?? 0; });
+      await new Promise(r => setTimeout(r, 1200));   // 1 req/sec limit
+    }
+  }
+  writeFileSync(CACHE_URL, JSON.stringify(elevCache));
+  return batch.map(p => Math.round((elevCache[eKey(p)] || 0) * 3.28084));
+}
+
 async function getJSON(url) {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(url, { headers: { 'User-Agent': 'greatamerican-roadrace-bake/1.0' } });
     if (res.ok) return res.json();
-    if (res.status === 429 && attempt < 6) {
+    if ([429, 500, 502, 503, 504].includes(res.status) && attempt < 7) {
       const wait = 2000 * 2 ** attempt;
-      console.log(`  rate limited, retrying in ${wait / 1000}s…`);
+      console.log(`  ${res.status}, retrying in ${wait / 1000}s…`);
       await new Promise(r => setTimeout(r, wait));
       continue;
     }
@@ -231,19 +266,17 @@ async function bake(def) {
   const mags = smooth.map(Math.abs).sort((x, y) => x - y);
   console.log(`  curves deg/mi — median ${mags[Math.floor(mags.length / 2)]}, p90 ${mags[Math.floor(mags.length * 0.9)]}, max ${mags[mags.length - 1]}`);
 
-  /* elevation at every mile post (open-meteo, batches of 90) */
+  /* elevation at every quarter-mile sample (open-meteo, batches of 90) —
+     mile-level sampling flattens every crest and dip into a straight ramp */
   const milePts = [];
   for (let m = 0; m <= miles; m++) milePts.push(samples[Math.min(m * 4, samples.length - 1)]);
   const elevFt = [];
-  for (let off = 0; off < milePts.length; off += 90) {
-    const batch = milePts.slice(off, off + 90);
-    const lats = batch.map(p => p[1].toFixed(5)).join(',');
-    const lons = batch.map(p => p[0].toFixed(5)).join(',');
-    const el = await getJSON(`https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lons}`);
-    for (const m of el.elevation) elevFt.push(Math.round(m * 3.28084));
-    await new Promise(r => setTimeout(r, 1500));
-  }
-  console.log(`  elevation ft — start ${elevFt[0]}, max ${Math.max(...elevFt)}, end ${elevFt[elevFt.length - 1]}`);
+  for (let off = 0; off < samples.length; off += 90)
+    elevFt.push(...await elevBatchFt(samples.slice(off, off + 90)));
+  let undul = 0;
+  for (let i = 2; i < elevFt.length; i++)
+    if ((elevFt[i] - elevFt[i - 1]) * (elevFt[i - 1] - elevFt[i - 2]) < 0) undul++;
+  console.log(`  elevation ft — ${elevFt.length} pts @ ${STEP} mi, start ${elevFt[0]}, max ${Math.max(...elevFt)}, end ${elevFt[elevFt.length - 1]}, ${undul} slope reversals`);
 
   /* town mileposts: nearest quarter-mile sample */
   const towns = def.towns.map(([name, lat, lon]) => {
@@ -385,7 +418,7 @@ async function bake(def) {
     towns: towns.map(({ mi, name }) => ({ mi, name })),
     exits, rivers, overpasses, fuel,
     landmarks: def.landmarks || [],
-    curves: smooth, elevFt, geo,
+    curves: smooth, elevFt, elevStep: STEP, geo,
   };
 }
 
@@ -408,6 +441,5 @@ const out =
 const REAL_ROUTES = ${JSON.stringify(baked, null, 1).replace(/\n {2,}/g, s => s)};
 `;
 
-const { writeFileSync } = await import('node:fs');
 writeFileSync(new URL('../js/routes.js', import.meta.url), out);
 console.log(`\nWrote js/routes.js (${(out.length / 1024).toFixed(0)} KB)`);
