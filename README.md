@@ -20,6 +20,36 @@ with traffic, terrain, weather and the law between you and the next checkpoint.
 
 Your best times are stored locally (localStorage) and become the new record to beat.
 
+## Real Routes — drive the actual highway
+
+Below the four classic races the title screen offers **Real Routes**: single
+point-to-point drives on genuine US interstate geometry, pulled from
+OpenStreetMap (via OSRM) with real elevation data (Copernicus DEM) and baked
+into the game. Every bend you steer through is a bend that exists on the real
+road, every climb is the real grade, and green mileage signs count down real
+towns at their true mileposts.
+
+| Route | Highway | Real miles | ≈ Time at the wheel |
+|---|---|---|---|
+| The Rain Run | Portland → Seattle, I-5 N | 173 | ~20 min |
+| Neon Express | Los Angeles → Las Vegas, I-15 N | 270 | ~30 min (finishes after dark) |
+| The Valley Runner | San Francisco → Los Angeles, I-5 S | 380 | ~45 min |
+
+- **Time runs 5× real speed** (the arcade races run 60×), so the 173-mile
+  Portland run takes about 20 real minutes flat out instead of 3 hours.
+  The speedometer stays honest: drive at 100 mph and you cover 100 real
+  miles per game hour.
+- The road atlas shows the **true shape of the route** — the Columbia
+  crossing, the Cajon Pass switchbacks, the Grapevine — with town mileposts,
+  the interstate shield and a scale bar.
+- Real terrain: the I-15 climb to Cajon Pass (4,190 ft) and Mountain Pass
+  (4,700 ft), the Tejon Pass grade on I-5 — all from real elevation data.
+- Departure times are themed: the Neon Express leaves LA at 5 PM so you hit
+  the Vegas neon after dark.
+
+To regenerate or add routes: edit `tools/bake-routes.mjs` and run
+`node tools/bake-routes.mjs` (writes `js/routes.js`; needs internet).
+
 ## Controls
 
 | Key | Action |
@@ -79,10 +109,12 @@ Your best times are stored locally (localStorage) and become the new record to b
 ## Project layout
 
 ```
-index.html      screens, HUD, modal root
-css/style.css   highway-sign / road-atlas theme
-js/data.js      cities, highways, races, regions, map outline
-js/game.js      pseudo-3D engine, procedural sprites, race logic, audio synth
+index.html            screens, HUD, modal root
+css/style.css         highway-sign / road-atlas theme
+js/data.js            cities, highways, races, regions, map outline
+js/routes.js          baked real-route data (generated — do not hand-edit)
+js/game.js            pseudo-3D engine, procedural sprites, race logic, audio synth
+tools/bake-routes.mjs fetches real road geometry + elevation and bakes js/routes.js
 ```
 
 All art is drawn procedurally on offscreen canvases; all audio is synthesized

@@ -46,6 +46,7 @@ button { font-family: inherit; cursor: pointer; }
   width: min(880px, 94vw);
   text-align: center;
   padding: 24px 0 32px;
+  margin: auto;   /* safe centering: taller card list scrolls instead of clipping */
 }
 
 .guide-sign {
@@ -137,6 +138,17 @@ button { font-family: inherit; cursor: pointer; }
   letter-spacing: 0.14em;
   color: #7fbf9c;
 }
+
+.list-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--amber);
+  text-align: left;
+  margin: 2px 2px 8px;
+}
+.race-card.real-card { border-left-color: var(--green-hi); }
+.race-card.real-card .race-route { color: #7fbf9c; }
 
 .controls-strip {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px;

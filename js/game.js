@@ -26,7 +26,14 @@ const BRAKE      = -11000;
 const OFFROAD_MAX = 5200;
 const REVERSE_MAX = 2200;              // ~22 mph backing up
 
-const CLOCK_SCALE  = 60;               // 1 real second = 1 game minute
+const CLOCK_SCALE  = 60;               // arcade: 1 real second = 1 game minute
+/* Real-route mode: time runs 5× real speed. The engine's speed unit is
+   fixed (mph = units/100), so miles must get longer as the clock slows:
+   unitsPerMile = 360000 / clockScale keeps the speedo honest in both modes
+   (arcade: 360000/60 = 6000 = UNITS_PER_MILE). */
+const REAL_CLOCK_SCALE = 5;
+const REAL_CURVE_GAIN  = 0.075;        // engine curve per (degree of heading change / mile)
+const REAL_ELEV_UNITS  = 9;            // world Y units per foot of real elevation
 const SPEED_LIMIT  = 55;               // posted
 const BUST_MPH     = 68;               // radar tolerance
 const TICKET_MIN   = 45;               // game-minutes lost per ticket
@@ -537,6 +544,23 @@ function drawExitSign(dir) {
   return { c, worldW: 900 };
 }
 
+/* Green interstate mileage sign: rows of [placeName, miles] */
+function drawDistanceSign(rows) {
+  const rowH = 40, panelH = 22 + rows.length * rowH;
+  const c = mkCanvas(340, panelH + 84), g = c.getContext('2d');
+  px(g, 58, panelH, 12, 84, '#8a8f96'); px(g, 270, panelH, 12, 84, '#8a8f96');
+  px(g, 8, 8, 324, panelH, '#12633f');
+  g.strokeStyle = '#f2f0e8'; g.lineWidth = 5; g.strokeRect(12, 12, 316, panelH - 8);
+  g.fillStyle = '#f2f0e8';
+  g.font = 'bold 28px "Arial Narrow", Arial, sans-serif';
+  rows.forEach(([name, mi], i) => {
+    const y = 46 + i * rowH;
+    g.textAlign = 'left'; g.fillText(name.toUpperCase(), 26, y, 236);
+    g.textAlign = 'right'; g.fillText(String(Math.max(1, Math.round(mi))), 314, y);
+  });
+  return { c, worldW: 2100 };
+}
+
 function drawStation() {
   const c = mkCanvas(300, 170), g = c.getContext('2d');
   px(g, 24, 30, 252, 16, '#e8e2d2');                  // canopy
@@ -987,6 +1011,32 @@ function buildTitle() {
     el.onclick = () => { AudioSys.init(); openGarage(race); };
     list.appendChild(el);
   }
+
+  const rlist = document.getElementById('real-route-list');
+  rlist.innerHTML = '';
+  for (const rt of REAL_ROUTES) {
+    const def = realRouteDef(rt);
+    const rec = recordFor(def);
+    const estMin = Math.round(rt.miles * 0.12 / 5) * 5;   // ≈ real minutes at ~100 mph avg
+    const el = document.createElement('button');
+    el.className = 'race-card real-card';
+    el.innerHTML =
+      `<span class="race-route">${CITIES[rt.from].name} → ${CITIES[rt.to].name} · ${rt.highway}</span>` +
+      `<span class="race-name">${rt.name}</span>` +
+      `<span class="race-blurb">${rt.blurb}</span>` +
+      `<span class="race-record">RECORD ${Math.floor(rec)}h ${String(Math.round((rec % 1) * 60)).padStart(2, '0')}m · ${rt.miles} REAL MILES · ≈${estMin} MIN AT THE WHEEL</span>`;
+    el.onclick = () => { AudioSys.init(); openGarage(def); };
+    rlist.appendChild(el);
+  }
+}
+
+/* wrap a baked real route in a race definition */
+function realRouteDef(rt) {
+  return {
+    id: rt.id, name: rt.name, from: rt.from, to: rt.to,
+    par: rt.par, blurb: rt.blurb, startHour: rt.startHour,
+    real: true, route: rt,
+  };
 }
 
 /* ---------- Garage ---------- */
@@ -1105,17 +1155,19 @@ function launchRace() {
 }
 
 function startRace(raceDef) {
+  const startClock = (raceDef.startHour ?? 8) * 3600;
   state.race = {
     def: raceDef,
     current: raceDef.from,
     path: [raceDef.from],
-    clock: 8 * 3600,          // day 1, 8:00 AM
-    startClock: 8 * 3600,
+    clock: startClock,
+    startClock,
+    clockScale: raceDef.real ? REAL_CLOCK_SCALE : CLOCK_SCALE,
     legsDone: 0,
     tickets: 0,
     crashes: 0,
   };
-  enterMap();
+  if (raceDef.real) enterRealMap(); else enterMap();
 }
 
 /* ---------- Map screen ---------- */
@@ -1151,6 +1203,8 @@ function enterMap() {
   for (const n of neighborsOf(race.current))
     race.forecast[n.to] = rollWeather(n.region);
   state.mapHover = null;
+  document.querySelector('.atlas-title').textContent = 'ROAD ATLAS — UNITED STATES';
+  document.querySelector('.atlas-note').textContent = 'click a circled city to drive that leg';
   showScreen('map');
   updateMapPanel();
 }
@@ -1183,6 +1237,11 @@ function mapClickTarget(ev) {
   const canvas = cvs.map, rect = canvas.getBoundingClientRect();
   const mx = (ev.clientX - rect.left) * canvas.width / rect.width;
   const my = (ev.clientY - rect.top) * canvas.height / rect.height;
+  if (state.race.def.real) {
+    const P = state.realProj;
+    if (P && (mx - P.end[0]) ** 2 + (my - P.end[1]) ** 2 < 22 ** 2) return realLegDef();
+    return null;
+  }
   for (const n of neighborsOf(state.race.current)) {
     const c = CITIES[n.to];
     if ((mx - c.x) ** 2 + (my - c.y) ** 2 < 18 ** 2) return n;
@@ -1271,6 +1330,205 @@ function renderMap(t) {
   cvs.map.style.cursor = state.mapHover ? 'pointer' : 'default';
 }
 
+/* ---------- Real-route map: zoomed atlas page of one actual highway ---------- */
+function enterRealMap() {
+  const race = state.race, rt = race.def.route;
+  race.forecast = { [race.def.to]: rollWeather(rt.region) };
+  state.mapHover = null;
+  document.querySelector('.atlas-title').textContent =
+    `ROAD ATLAS — ${rt.highway} · ${CITIES[rt.from].name.toUpperCase()} TO ${CITIES[rt.to].name.toUpperCase()}`;
+  document.querySelector('.atlas-note').textContent = 'the true shape of the highway — click the destination to drive';
+  showScreen('map');
+  updateRealMapPanel();
+}
+
+function realLegDef() {
+  const rt = state.race.def.route;
+  return { to: rt.to, miles: rt.miles, region: rt.region, route: rt };
+}
+
+function updateRealMapPanel() {
+  const race = state.race, rt = race.def.route;
+  document.getElementById('map-race-name').textContent = race.def.name;
+  document.getElementById('map-route').textContent =
+    `${CITIES[rt.from].name} → ${CITIES[rt.to].name} — the real ${rt.highway.split(' ')[0]}`;
+  document.getElementById('map-elapsed').textContent = fmtDuration(race.clock - race.startClock);
+  document.getElementById('map-clock').textContent = `Day 1, ${fmtClock(race.clock)}`;
+  const rec = recordFor(race.def);
+  document.getElementById('map-record').textContent =
+    `${Math.floor(rec)}h ${String(Math.round((rec % 1) * 60)).padStart(2, '0')}m`;
+
+  const legs = document.getElementById('map-legs');
+  legs.innerHTML = '';
+  const WLABEL = { clear: 'Clear', rain: 'Rain', snow: 'Snow', sleet: 'Sleet', fog: 'Fog' };
+  const wx = race.forecast[rt.to];
+  const li = document.createElement('button');
+  li.className = 'leg-option' + (wx !== 'clear' ? ' leg-weather' : '');
+  li.innerHTML = `<b>Drive ${rt.highway}</b>` +
+    `<span>${rt.miles} real mi · ${REGIONS[rt.region].label} · ${WLABEL[wx]} · time runs 5× real</span>`;
+  li.onmouseenter = () => { state.mapHover = rt.to; };
+  li.onmouseleave = () => { if (state.mapHover === rt.to) state.mapHover = null; };
+  li.onclick = () => beginLeg(realLegDef());
+  legs.appendChild(li);
+}
+
+/* project route geo into canvas space; cached per route */
+function realProjection(rt, W, H) {
+  if (state.realProj && state.realProj.id === rt.id) return state.realProj;
+  const PAD = 86;
+  let minLon = 1e9, maxLon = -1e9, minLat = 1e9, maxLat = -1e9;
+  for (const [lon, lat] of rt.geo) {
+    minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
+    minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
+  }
+  const kx = Math.cos(((minLat + maxLat) / 2) * Math.PI / 180);
+  const scale = Math.min(
+    (W - 2 * PAD) / ((maxLon - minLon) * kx || 1e-9),
+    (H - 2 * PAD) / ((maxLat - minLat) || 1e-9));
+  const ox = (W - (maxLon - minLon) * kx * scale) / 2;
+  const oy = (H - (maxLat - minLat) * scale) / 2;
+  const proj = ([lon, lat]) => [
+    ox + (lon - minLon) * kx * scale,
+    H - oy - (lat - minLat) * scale,
+  ];
+  /* cumulative miles along the polyline, so mileposts land where they belong */
+  const cumMi = [0];
+  for (let i = 1; i < rt.geo.length; i++) {
+    const dLat = rt.geo[i][1] - rt.geo[i - 1][1];
+    const dLon = (rt.geo[i][0] - rt.geo[i - 1][0]) * kx;
+    cumMi.push(cumMi[i - 1] + 69 * Math.hypot(dLat, dLon));
+  }
+  const pts = rt.geo.map(proj);
+  const atMile = mi => {
+    const target = mi / rt.miles * cumMi[cumMi.length - 1];
+    let i = 0;
+    while (i < cumMi.length - 2 && cumMi[i + 1] < target) i++;
+    const t = clamp((target - cumMi[i]) / ((cumMi[i + 1] - cumMi[i]) || 1e-9), 0, 1);
+    return [lerp(pts[i][0], pts[i + 1][0], t), lerp(pts[i][1], pts[i + 1][1], t)];
+  };
+  state.realProj = {
+    id: rt.id, proj, scale, kx, pts, atMile,
+    start: pts[0], end: pts[pts.length - 1],
+    minLon, maxLon, minLat, maxLat,
+  };
+  return state.realProj;
+}
+
+function drawShield(g, x, y, num) {
+  g.save(); g.translate(x - 17, y - 18); g.scale(0.6, 0.6);
+  g.beginPath();
+  g.moveTo(30, 2); g.bezierCurveTo(38, 8, 50, 8, 56, 6);
+  g.bezierCurveTo(58, 26, 52, 46, 30, 58);
+  g.bezierCurveTo(8, 46, 2, 26, 4, 6);
+  g.bezierCurveTo(10, 8, 22, 8, 30, 2);
+  g.fillStyle = '#2b5d8f'; g.fill();
+  g.strokeStyle = '#f2f0e8'; g.lineWidth = 3; g.stroke();
+  g.beginPath();
+  g.moveTo(4.6, 13); g.lineTo(55.4, 13); g.lineTo(56, 6);
+  g.bezierCurveTo(50, 8, 38, 8, 30, 2);
+  g.bezierCurveTo(22, 8, 10, 8, 4, 6);
+  g.closePath(); g.fillStyle = '#c8442c'; g.fill();
+  g.fillStyle = '#f2f0e8'; g.font = 'bold 24px Arial'; g.textAlign = 'center';
+  g.fillText(num, 30, 44);
+  g.restore();
+}
+
+function renderRealRouteMap(t) {
+  const g = cvs.mctx, W = cvs.map.width, H = cvs.map.height;
+  const race = state.race, rt = race.def.route;
+  const P = realProjection(rt, W, H);
+
+  g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(120,100,60,0.05)';
+  for (let i = 0; i < 40; i++) g.fillRect((i * 197) % W, (i * 431) % H, 90, 1);
+
+  /* lat/lon graticule every half degree */
+  g.strokeStyle = 'rgba(90,80,60,0.18)'; g.lineWidth = 1;
+  g.fillStyle = 'rgba(90,80,60,0.55)'; g.font = '10px "Arial Narrow", Arial';
+  for (let lat = Math.ceil(P.minLat * 2) / 2; lat <= P.maxLat; lat += 0.5) {
+    const [, y] = P.proj([P.minLon, lat]);
+    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+    g.textAlign = 'left'; g.fillText(`${lat.toFixed(1)}°N`, 6, y - 3);
+  }
+  for (let lon = Math.ceil(P.minLon * 2) / 2; lon <= P.maxLon; lon += 0.5) {
+    const [x] = P.proj([lon, P.minLat]);
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+    g.textAlign = 'center'; g.fillText(`${Math.abs(lon).toFixed(1)}°W`, x, H - 6);
+  }
+
+  /* the real highway: casing + red fill, true shape */
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  g.beginPath();
+  P.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+  g.strokeStyle = '#5b5340'; g.lineWidth = 7.5; g.stroke();
+  g.strokeStyle = '#a4402e'; g.lineWidth = 4; g.stroke();
+
+  /* towns along the route */
+  g.font = '11px "Arial Narrow", Arial';
+  rt.towns.forEach((tw, i) => {
+    const pt = P.atMile(tw.mi);
+    g.beginPath(); g.arc(pt[0], pt[1], 3, 0, 7);
+    g.fillStyle = '#f2ead6'; g.fill();
+    g.strokeStyle = '#4b4436'; g.lineWidth = 1.5; g.stroke();
+    const side = i % 2 ? -1 : 1;
+    g.fillStyle = '#3a3428'; g.textAlign = side > 0 ? 'left' : 'right';
+    g.fillText(`${tw.name.toUpperCase()} · MP ${tw.mi}`, pt[0] + side * 9, pt[1] + 4);
+  });
+
+  /* endpoints */
+  const pulse = 0.5 + 0.5 * Math.sin(t / 280);
+  const hovered = state.mapHover === rt.to;
+  g.beginPath(); g.arc(P.start[0], P.start[1], 6.5, 0, 7);
+  g.fillStyle = '#12633f'; g.fill();
+  g.beginPath(); g.arc(P.end[0], P.end[1], 11 + pulse * 4, 0, 7);
+  g.strokeStyle = hovered ? '#a4402e' : 'rgba(164,64,46,0.7)';
+  g.lineWidth = hovered ? 3.5 : 2; g.stroke();
+  g.beginPath(); g.arc(P.end[0], P.end[1], 6.5, 0, 7);
+  g.fillStyle = '#a4402e'; g.fill();
+  g.strokeStyle = '#a4402e'; g.lineWidth = 2;
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 4 + Math.PI / 8;
+    g.beginPath();
+    g.moveTo(P.end[0] + Math.cos(a) * 9, P.end[1] + Math.sin(a) * 9);
+    g.lineTo(P.end[0] + Math.cos(a) * 14, P.end[1] + Math.sin(a) * 14);
+    g.stroke();
+  }
+  g.fillStyle = '#3a3428'; g.textAlign = 'center';
+  g.font = 'bold 14px "Arial Narrow", Arial';
+  g.fillText(CITIES[rt.from].name.toUpperCase(), P.start[0], P.start[1] + 24);
+  g.fillText(CITIES[rt.to].name.toUpperCase() + ' — CLICK TO DRIVE', P.end[0], P.end[1] - 18);
+
+  /* interstate shield, at whichever milepost is clearest of town labels */
+  let shieldMi = rt.miles / 2, bestGap = -1;
+  for (const f of [0.28, 0.38, 0.5, 0.62, 0.72]) {
+    const mi = rt.miles * f;
+    const gap = Math.min(...rt.towns.map(tw => Math.abs(tw.mi - mi)));
+    if (gap > bestGap) { bestGap = gap; shieldMi = mi; }
+  }
+  const mid = P.atMile(shieldMi);
+  drawShield(g, mid[0] + 30, mid[1], rt.shield);
+
+  /* scale bar: 25 miles */
+  const miPerDegLat = 69;
+  const px25 = (25 / miPerDegLat) * P.scale;
+  g.strokeStyle = '#3a3428'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(40, H - 34); g.lineTo(40 + px25, H - 34); g.stroke();
+  g.beginPath(); g.moveTo(40, H - 40); g.lineTo(40, H - 28); g.stroke();
+  g.beginPath(); g.moveTo(40 + px25, H - 40); g.lineTo(40 + px25, H - 28); g.stroke();
+  g.font = '11px "Arial Narrow", Arial'; g.textAlign = 'left';
+  g.fillText('25 MILES — TRUE SHAPE, OPENSTREETMAP', 40, H - 46);
+
+  /* compass */
+  g.strokeStyle = '#5b5340'; g.lineWidth = 1.5;
+  g.beginPath(); g.arc(905, 90, 22, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(905, 74); g.lineTo(900, 96); g.lineTo(905, 90); g.lineTo(910, 96); g.closePath();
+  g.fillStyle = '#a4402e'; g.fill();
+  g.fillStyle = '#3a3428'; g.font = 'bold 12px Arial'; g.textAlign = 'center';
+  g.fillText('N', 905, 68);
+
+  cvs.map.style.cursor = hovered ? 'pointer' : 'default';
+}
+
 /* ---------------------------------------------------------- *
  * Leg construction — procedural highway
  * ---------------------------------------------------------- */
@@ -1278,10 +1536,17 @@ function beginLeg(n) {
   const race = state.race;
   const weather = race.forecast[n.to] || 'clear';
   const region = REGIONS[n.region];
-  const finishSegs = n.miles * SEG_PER_MILE;
+  /* real routes run at 5× time, so each mile is 12× longer in world units */
+  const segPerMile = n.route ? Math.round(360000 / (REAL_CLOCK_SCALE * SEG_LEN)) : SEG_PER_MILE;
+  const finishSegs = Math.round(n.miles * segPerMile);
+  /* world-length in "arcade miles" — keeps traffic/hazard/trap density per
+     second of driving the same in both modes */
+  const effMiles = n.miles * segPerMile / SEG_PER_MILE;
 
   const leg = {
     to: n.to, miles: n.miles, regionId: n.region, region, weather,
+    route: n.route || null, highway: n.route ? n.route.highway : null,
+    segPerMile, upm: segPerMile * SEG_LEN,
     segments: [],
     trackLen: 0, finishZ: finishSegs * SEG_LEN,
     cars: [], cops: [], stops: [], hazards: [],
@@ -1316,18 +1581,35 @@ function beginLeg(n) {
     for (let i = 0; i < leave; i++) addSeg(easeInOut(curve, 0, i / leave), easeInOut(startY, endY, (enter + hold + i) / total));
   };
 
-  addRoad(50, 60, 40, 0, 0);                                   // gentle start
-  const curv = region.curviness, hill = region.hilliness;
-  while (segs.length < finishSegs - 260) {
-    const roll = Math.random();
-    if (roll < 0.28) addRoad(randInt(60, 160), randInt(50, 220), randInt(60, 160), 0, rand(-28, 28) * hill);
-    else if (roll < 0.5) addRoad(randInt(50, 90), randInt(40, 140), randInt(50, 90), rand(1.4, 4.6) * curv, rand(-14, 22) * hill);
-    else if (roll < 0.72) addRoad(randInt(50, 90), randInt(40, 140), randInt(50, 90), -rand(1.4, 4.6) * curv, rand(-14, 22) * hill);
-    else if (roll < 0.86) addRoad(randInt(40, 70), randInt(30, 70), randInt(40, 70), rand(2.4, 5.2) * curv, 0);
-    else addRoad(randInt(80, 200), randInt(60, 180), randInt(80, 200), 0, 0);
+  if (n.route) {
+    /* real geometry: curves[m] = signed deg of heading change in mile m,
+       elevFt[m] = elevation at milepost m — sampled per segment */
+    const sampleAt = (arr, x) => {
+      const i = clamp(Math.floor(x), 0, arr.length - 1);
+      const j = Math.min(i + 1, arr.length - 1);
+      return lerp(arr[i], arr[j], clamp(x - i, 0, 1));
+    };
+    const e0 = n.route.elevFt[0];
+    for (let i = 0; i < finishSegs; i++) {
+      const mi = (i + 0.5) / segPerMile;
+      const curve = clamp(sampleAt(n.route.curves, mi - 0.5) * REAL_CURVE_GAIN, -5.4, 5.4);
+      const y = (sampleAt(n.route.elevFt, (i + 1) / segPerMile) - e0) * REAL_ELEV_UNITS;
+      addSeg(curve, y);
+    }
+  } else {
+    addRoad(50, 60, 40, 0, 0);                                 // gentle start
+    const curv = region.curviness, hill = region.hilliness;
+    while (segs.length < finishSegs - 260) {
+      const roll = Math.random();
+      if (roll < 0.28) addRoad(randInt(60, 160), randInt(50, 220), randInt(60, 160), 0, rand(-28, 28) * hill);
+      else if (roll < 0.5) addRoad(randInt(50, 90), randInt(40, 140), randInt(50, 90), rand(1.4, 4.6) * curv, rand(-14, 22) * hill);
+      else if (roll < 0.72) addRoad(randInt(50, 90), randInt(40, 140), randInt(50, 90), -rand(1.4, 4.6) * curv, rand(-14, 22) * hill);
+      else if (roll < 0.86) addRoad(randInt(40, 70), randInt(30, 70), randInt(40, 70), rand(2.4, 5.2) * curv, 0);
+      else addRoad(randInt(80, 200), randInt(60, 180), randInt(80, 200), 0, 0);
+    }
+    // flat, straight run-in to the city
+    addRoad(80, Math.max(40, finishSegs - segs.length - 160), 80, 0, -lastY() / SEG_LEN);
   }
-  // flat, straight run-in to the city, then padding past the line
-  addRoad(80, Math.max(40, finishSegs - segs.length - 160), 80, 0, -lastY() / SEG_LEN);
   while (segs.length < finishSegs + 600) addSeg(0, lastY());
   leg.trackLen = segs.length * SEG_LEN;
 
@@ -1340,6 +1622,26 @@ function beginLeg(n) {
     const off = kind === 'mesa' ? rand(3.6, 6.5) : rand(1.35, 3.0);
     segs[sIdx].sprites.push({ spr, offset: side * off });
     sIdx += randInt(6, region === REGIONS.desert ? 26 : 16);
+  }
+
+  /* --- real-route town mileage signs (green interstate guide signs) --- */
+  if (n.route) {
+    const towns = n.route.towns;
+    const destName = CITIES[n.to].name;
+    for (let k = 0; k < towns.length; k++) {
+      const signMi = towns[k].mi - 2;
+      if (signMi < 1) continue;
+      const rows = [[towns[k].name, 2]];
+      if (towns[k + 1]) rows.push([towns[k + 1].name, towns[k + 1].mi - signMi]);
+      rows.push([destName, n.miles - signMi]);
+      const at = Math.round(signMi * segPerMile);
+      if (segs[at]) segs[at].sprites.push({ spr: drawDistanceSign(rows), offset: 1.55 });
+    }
+    // periodic reassurance signs between towns: "SEATTLE 120"
+    for (let mi = 20; mi < n.miles - 8; mi += 25) {
+      const at = Math.round(mi * segPerMile) + 7;
+      if (segs[at]) segs[at].sprites.push({ spr: drawDistanceSign([[destName, n.miles - mi]]), offset: 1.55 });
+    }
   }
 
   /* --- service exits (gas + mechanic): signed ramp, apron, stop to use --- */
@@ -1377,12 +1679,12 @@ function beginLeg(n) {
 
   let gasMile = rand(85, 120);
   while (gasMile < n.miles - 30) {
-    makeStop('gas', Math.round(gasMile * SEG_PER_MILE));
+    makeStop('gas', Math.round(gasMile * segPerMile));
     gasMile += rand(100, 135);
   }
   let mechMile = rand(55, 95);
   while (mechMile < n.miles - 30) {
-    let z = Math.round(mechMile * SEG_PER_MILE);
+    let z = Math.round(mechMile * segPerMile);
     let guard = 0;
     while (overlapsStop(z) && guard++ < 10) z += 480;
     makeStop('mech', z);
@@ -1390,7 +1692,7 @@ function beginLeg(n) {
   }
 
   /* --- potholes & road debris (never inside service zones) --- */
-  const hazardCount = Math.round(n.miles / 4);
+  const hazardCount = Math.round(effMiles / 4);
   let hTries = 0;
   while (leg.hazards.length < hazardCount && hTries++ < hazardCount * 30) {
     const at = randInt(220, finishSegs - 60);
@@ -1402,7 +1704,8 @@ function beginLeg(n) {
   }
 
   /* --- speed traps --- */
-  const copCount = Math.max(2, Math.round(n.miles / 85));
+  /* speed traps: rarer per world-mile on real routes or they'd be nonstop */
+  const copCount = Math.max(2, Math.round(effMiles / (n.route ? 170 : 85)));
   const copZone = [Math.round(finishSegs * 0.12), Math.round(finishSegs * 0.94)];
   let tries = 0;
   while (leg.cops.length < copCount && tries++ < 200) {
@@ -1416,7 +1719,7 @@ function beginLeg(n) {
   }
 
   /* --- traffic --- */
-  const carCount = clamp(Math.round(n.miles / 8), 16, 95);
+  const carCount = clamp(Math.round(effMiles / 8), 16, n.route ? 400 : 95);
   const carSprites = [SPR.sedan1, SPR.sedan2, SPR.sedan3, SPR.sedan4, SPR.wagon];
   for (let i = 0; i < carCount; i++) {
     const isSemi = Math.random() < 0.18;
@@ -1466,7 +1769,7 @@ function gripOf(leg) {
 
 function updateDrive(dt) {
   const leg = state.leg, race = state.race, k = state.keys;
-  race.clock += dt * CLOCK_SCALE;
+  race.clock += dt * (race.clockScale || CLOCK_SCALE);
 
   const CAR = state.car;
   const grip = gripOf(leg);
@@ -1570,7 +1873,7 @@ function updateDrive(dt) {
   leg.position = clamp(leg.position + leg.speed * dt, 0, leg.trackLen - 1);
 
   /* --- fuel: burnPerMile() is % of tank per mile, scaled by the car's thirst --- */
-  const milesMoved = Math.abs(leg.position - prevPos) / UNITS_PER_MILE;
+  const milesMoved = Math.abs(leg.position - prevPos) / leg.upm;
   leg.fuel = Math.max(0, leg.fuel - milesMoved * burnPerMile(sf) * CAR.burnMul);
   if (leg.fuel < 18 && !leg.lowFuelWarned) {
     leg.lowFuelWarned = true;
@@ -1728,7 +2031,7 @@ function legComplete() {
 
   const legTime = race.clock - leg.startClock;
   const avg = Math.round(leg.miles / Math.max(legTime / 3600, 0.01));
-  race.clock += PITSTOP_MIN * 60;
+  if (leg.to !== race.def.to) race.clock += PITSTOP_MIN * 60;   // no pit stop at the finish line
   race.current = leg.to;
   race.path.push(leg.to);
   race.legsDone++;
@@ -2123,15 +2426,15 @@ function updateHud() {
   hud.radar.classList.toggle('on', !!leg.radarOn && (Math.floor(performance.now() / 180) % 2 === 0 || !!leg.radarClose));
   hud.clock.textContent = fmtClock(race.clock);
   hud.day.textContent = 'DAY ' + (Math.floor(race.clock / 86400) + 1);
-  const milesLeft = Math.max(0, Math.ceil((leg.finishZ - leg.position) / UNITS_PER_MILE));
+  const milesLeft = Math.max(0, Math.ceil((leg.finishZ - leg.position) / leg.upm));
   hud.next.textContent = `${CITIES[leg.to].name.toUpperCase()} ${milesLeft} MI`;
   const WLBL = { clear: 'CLEAR', rain: 'RAIN', snow: 'SNOW', sleet: 'SLEET', fog: 'FOG' };
-  hud.weather.textContent = `${leg.region.label.toUpperCase()} · ${WLBL[leg.weather]}`;
+  hud.weather.textContent = `${(leg.highway || leg.region.label).toUpperCase()} · ${WLBL[leg.weather]}`;
   hud.elapsed.textContent = fmtDuration(race.clock - race.startClock);
   const progress = clamp(leg.position / leg.finishZ, 0, 1);
   hud['progress-fill'].style.width = (100 * progress).toFixed(2) + '%';
   hud.mmCar.style.left = (100 * progress).toFixed(2) + '%';
-  const doneMi = Math.floor(leg.position / UNITS_PER_MILE);
+  const doneMi = Math.floor(leg.position / leg.upm);
   hud.mmFrom.textContent = `${CITIES[leg.from].name.toUpperCase()} · ${doneMi} MI DONE`;
   hud.mmTo.textContent = `${milesLeft} MI TO GO · ${CITIES[leg.to].name.toUpperCase()}`;
 
@@ -2225,7 +2528,7 @@ function frame(t) {
   lastT = t;
 
   if (state.screen === 'map' && state.race) {
-    renderMap(t);
+    if (state.race.def.real) renderRealRouteMap(t); else renderMap(t);
   } else if (state.screen === 'drive' && state.leg) {
     if (!state.modalOpen) updateDrive(dt);
     else { AudioSys.engine(false, 0); AudioSys.siren(false, 0); }
