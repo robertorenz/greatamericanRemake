@@ -51,6 +51,8 @@ towns at their true mileposts.
 | The Valley Runner | San Francisco → Los Angeles, I-5 S | 380 | ~45 min |
 | The High Roller | Denver → Las Vegas, I-70 · I-15 | ~750 | ~90 min — over the 11,000-ft Eisenhower summit |
 | The Flight Catcher | Colorado Springs → Denver Intl Airport, I-25 | ~90 | ~11 min — the Front Range commute |
+| The Yankee Clipper | New York → Boston, I-95 N | ~215 | ~25 min |
+| The Lone Star Shot | Dallas → Houston, I-45 S | ~240 | ~28 min |
 
 The Flight Catcher is the most detailed drive: Pulpit Rock and a
 **photo-real Garden of the Gods with Pikes Peak behind it** (a CC0
@@ -58,14 +60,14 @@ photograph, sky-cut so the game's weather shows through) leaving the
 Springs, the Monument Hill summit, Palmer Lake and its hillside star, the
 Castle Rock butte and outlet mall, Blucifer rearing on Peña Boulevard — and
 the real **I-25 / E-470 split**, where E-470 East to the airport is a
-genuine left exit — and now a genuine choice. Stay on I-25 instead and
-you're on the longer way: through the Tech Center to the signed **I-225
-right exit**, which you must actually take (sail past it and you're headed
-into downtown Denver — a 12-minute turnaround). Both roads are real OSRM
+genuine left exit — and now a genuine choice. Normal lane driving stays on
+the signed route; steer deliberately out onto the I-25 carriageway at the
+split and you've picked the longer way (a modal confirms the switch):
+through the Tech Center to the signed **I-225 right exit**, which you must
+actually move over and take — sail straight past it and you're headed into
+downtown Denver, a 12-minute turnaround. Both roads are real OSRM
 geometry; the atlas shows the alternate as a dashed line. Your fuel,
 damage and clock carry across the switch.
-| The Yankee Clipper | New York → Boston, I-95 N | ~215 | ~25 min |
-| The Lone Star Shot | Dallas → Houston, I-45 S | ~240 | ~28 min |
 
 - **Time runs 5× real speed** (the arcade races run 60×), so the 173-mile
   Portland run takes about 20 real minutes flat out instead of 3 hours.

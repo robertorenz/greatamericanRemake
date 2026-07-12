@@ -2841,29 +2841,43 @@ function updateDrive(dt) {
     }
     if (!leg.fork.done && fSeg >= leg.fork.end - 8) {
       leg.fork.done = true;
-      const otherSide = leg.fork.keep === 'left' ? 1 : -1;
-      const tookOther = leg.playerX * otherSide > 0.55;
+      const keepSide = leg.fork.keep === 'left' ? -1 : 1;
       const br = leg.fork.branchId && leg.route && leg.route.branches &&
         leg.route.branches[leg.fork.branchId];
-      if (tookOther && br) {
-        /* a real alternate: swap onto the other freeway, car state intact */
-        const carry = {
-          fuel: leg.fuel, damage: leg.damage, pullDir: leg.pullDir,
-          speed: leg.speed, startClock: leg.startClock,
-        };
-        beginLeg({ to: br.to, miles: br.miles, region: br.region, route: br }, carry);
-        setBanner(`NOW ON ${br.highway} — THE LONG WAY ROUND`, 4.5, 'warn');
-        return;                                    // this leg no longer exists
-      }
-      if (tookOther) {
+      if (br) {
+        /* a real alternate: only a deliberate move out onto the divided
+           carriageway (past the lane edge, like pulling into a gas apron)
+           swaps freeways — normal lane position stays on the signed route */
+        if (leg.playerX * -keepSide > 1.05) {
+          const fk = leg.fork;
+          const carry = {
+            fuel: leg.fuel, damage: leg.damage, pullDir: leg.pullDir,
+            speed: leg.speed, startClock: leg.startClock,
+          };
+          beginLeg({ to: br.to, miles: br.miles, region: br.region, route: br }, carry);
+          showModal({
+            title: 'The long way round',
+            sub: `Now on ${br.highway}`,
+            body: `<p>You held the <b>${fk.missLabel}</b> side at the split instead
+                   of <b>${fk.sign}</b>.</p>
+                   <p>Same destination, longer road: <b>${br.miles} real miles</b>.
+                   Your fuel, damage and the clock carry over — and watch the signs,
+                   there's a required exit ahead.</p>`,
+            buttons: [{ label: 'Drive on', cb: () => {} }],
+          });
+          return;                                  // this leg no longer exists
+        }
+        setBanner(leg.fork.sign + ' — RIGHT ROAD', 3, 'ok');
+      } else if (leg.playerX * keepSide < 0.3) {
+        /* a required exit: you have to be over on the signed side to make it */
         race.clock += leg.fork.penaltyMin * 60;
         leg.speed = 0; leg.playerX = 0;
         showModal({
-          title: 'Wrong freeway!',
+          title: 'Missed the exit!',
           sub: 'That was the split',
           tone: 'ticket',
-          body: `<p>You drifted onto <b>${leg.fork.missLabel}</b> — the signs said
-                 keep ${leg.fork.keep} for <b>${leg.fork.sign}</b>.</p>
+          body: `<p>The signs said keep ${leg.fork.keep} for <b>${leg.fork.sign}</b>
+                 — you stayed on <b>${leg.fork.missLabel}</b>.</p>
                  <p>Finding a turnaround and doubling back costs
                  <b>${leg.fork.penaltyMin} minutes</b>.</p>`,
           buttons: [{ label: 'Back on route', cb: () => {} }],
